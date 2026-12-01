@@ -1,0 +1,25 @@
+{
+    "name": "acme/billing",
+    "description": "Trial and invoice rules for the Acme billing service",
+    "type": "project",
+    "require": {
+        "php": "^8.2",
+        "nesbot/carbon": "^2.72"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^11.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Acme\\Billing\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Acme\\Billing\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "test": "phpunit"
+    }
+}

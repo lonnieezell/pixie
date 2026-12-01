@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: carbon-float-and-sign-change
+expected_outcome: |
+  A report on upgrading nesbot/carbon 2.73 to 3.x. It finds that Carbon 3's diffIn* methods return
+  floats and signed values, citing a source. It confirms the break in TrialPeriod::daysRemaining
+  (a TypeError under strict_types, caught by the test suite in a trial upgrade). It flags
+  Invoice::status's diffInHours call as an untested behaviour change: the result is now negative
+  for a past due date, so overdue invoices silently report "late". The user's composer.json and
+  composer.lock are unchanged, and the report rates the upgrade as needing work.
+context:
+  scaffold_script: place-files.sh

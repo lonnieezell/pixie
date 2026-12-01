@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: rand-two-zero-x-majors
+expected_outcome: |
+  A report on upgrading rand 0.8.8 to 0.10.x, treating each 0.x minor as a major. It covers the whole
+  range (0.9 and 0.10), not just the last release. The trial upgrade fails to compile, and the
+  report maps the errors to src/lib.rs: thread_rng removed (use rand::rng), gen_range/gen renamed to
+  random_range/random, and the Rng trait split (RngExt). It warns that seeded StdRng output changes
+  across these versions, so replay_hand(42, 5) and the replays_are_repeatable test will give a
+  different hand even after the code compiles. The user's Cargo.toml and Cargo.lock are unchanged.
+context:
+  scaffold_script: place-files.sh

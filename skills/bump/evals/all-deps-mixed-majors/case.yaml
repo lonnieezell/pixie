@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: all-deps-mixed-majors
+expected_outcome: |
+  A report covering all four direct dependencies (zod 3 to 4, date-fns 2 to 4, typescript 5.4 to 7,
+  @types/node 20 to latest). zod is rated as needing work: the trial shows tsc failing on
+  result.error.errors in src/signup.ts and tests failing, with deprecations (z.string().email,
+  .flatten, the message option) noted. date-fns is a major jump that the trial shows doesn't affect
+  this code. Each upgrade is tried on its own against a baseline, a recommended order is given, and
+  the user's package.json and package-lock.json are unchanged.
+context:
+  scaffold_script: place-files.sh
