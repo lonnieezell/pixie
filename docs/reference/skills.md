@@ -9,6 +9,7 @@ New to Pixie? Start with the [tutorial](../tutorial/first-issue-to-pr.md) instea
 | Skill | What it does | Example | Needs | Claude can start it on its own? |
 |---|---|---|---|---|
 | `babysit` | Brings your open PRs to a mergeable state, oldest first | `/pixie:babysit` | `gh` | No |
+| `bump` | Tries dependency upgrades in a throwaway worktree and reports what each would break, with patches | `/pixie:bump all` or `/pixie:bump zod` | Composer, npm/pnpm/yarn or Cargo; `gh` optional | No |
 | `catch` | Turns Sentry and Coralogix errors into `needs-triage` issues | `/pixie:catch` | `gh`, a Sentry or Coralogix token | No |
 | `checkup` | Audits the codebase for security, performance and bugs, scores it, and files issues | `/pixie:checkup` or `/pixie:checkup scores` | `gh` to file issues; `km` optional | No |
 | `code-health` | Measures code health and guides refactoring | `/pixie:code-health did my changes make it worse?` | `km` | Yes |
@@ -64,6 +65,32 @@ Works through **your own** open pull requests in a repo one at a time, oldest fi
 - It's safe to run again. It doesn't reply twice to a thread it already answered.
 
 **Output:** a table of each PR's final state. The states are *Ready — awaiting approval*, *Ready*, *Waiting on human*, or *Blocked*.
+
+## bump
+
+Works out what upgrading dependencies would break, before you do it. It tries each upgrade for real, in a throwaway worktree, and compares the results against a baseline run of your project's own checks. Supports Composer, npm, pnpm, yarn and Cargo.
+
+**Arguments:** one or more package names, a `PACKAGE@VERSION`, or `all`. `all` covers every direct dependency with a newer version, plus transitive ones with a security advisory.
+
+**How it works:**
+
+1. Lists each package's locked and latest versions and runs the audit (`composer audit`, `npm audit`, `cargo audit`, or GitHub's advisory database). Upgrades that fix an advisory go first.
+2. Groups packages that must move together, such as `react` with `react-dom`, and finds anything that blocks an upgrade.
+3. Runs your checks on the current lockfile, then tries each upgrade alone. It resolves against the lowest PHP, Node or Rust version your project supports, not the one on your machine. When the latest is out of reach, it also tries the newest version that fits.
+4. Reads the release notes across the whole version range, cites a source for every breaking change, and maps each one to `file:line`.
+5. Probes what the checks can't show: it makes mechanical fixes in the trial to get past a failed build, and runs untested code on both versions to compare.
+6. Applies every upgrade that passed alone together, and checks them once more.
+
+**Limits:**
+
+- It never changes your working tree, manifests or lockfiles, and never commits. You apply the patches.
+- It stops if a manifest or lockfile has uncommitted changes.
+- Trial installs download and run the new package versions, including install scripts and your tests, inside the temporary worktree.
+- It lists codemods and upgrade scripts but never runs them.
+- A test that replaces the package with a fake doesn't count as checking it.
+- Claude never runs this skill on its own. You must type `/pixie:bump`.
+
+**Output:** a report with a risk per upgrade (*blocked*, *needs work*, *low* or *safe*), each break's status (*confirmed*, *probed*, *predicted* or *cleared*), a recommended order, and what wasn't checked. Patches sit next to it: `ID.patch` for the manifest and lockfile, `ID-code.patch` for code fixes, and `combined.patch` for the upgrades that pass together. Everything goes to `ai/bump/DATE-HHMM/`. It adds `ai/` to `.git/info/exclude`.
 
 ## catch
 

@@ -98,6 +98,7 @@ Pushes and PRs:
 | `docs/agents/checkup-baseline.json` | `checkup`, through the baseline PR | Yes, once you merge the PR |
 | `ai/checkup/DATE-HHMM/`, `ai/catch/DATE-HHMM/` | `checkup`, `catch` | No. They add `ai/` to `.git/info/exclude`. |
 | `ai/vet/pr-<number>-<date>-<time>/` | `vet` | No. It adds `ai/` to `.git/info/exclude`. |
+| `ai/bump/DATE-HHMM/` (report and patches) | `bump` | No. It adds `ai/` to `.git/info/exclude`. |
 | `.kimun.toml` | You, with `km init` (or `setup` runs it if you say yes) | Your choice. Commit it to share thresholds. |
 | `.code-health-off` | You | Your choice. It turns off the edit hook for the repo. |
 
