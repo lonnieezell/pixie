@@ -9,6 +9,7 @@ Most Pixie skills feed one loop: a piece of work becomes a GitHub issue, an agen
 ```mermaid
 flowchart LR
     subgraph Find["Find work"]
+        SC[scout]
         PT[plan-task]
         PK[poke]
         CK[checkup]
@@ -25,6 +26,7 @@ flowchart LR
         BS[babysit]
         H((You merge))
     end
+    SC -- go --> PT
     PT -- issue --> L{{ready-for-agent}}
     PK -- issues --> L
     CK -- issues --> L
@@ -39,7 +41,7 @@ flowchart LR
     UT -- branch --> H
 ```
 
-- **Find work.** `plan-task` turns a request into a plan. `poke` finds bugs in a running app. `code-health` finds code worth cleaning up. `checkup` audits the codebase for security, performance and bugs, and `catch` turns production errors into issues. Both file them as `needs-triage` for a human to sort, or queue a few for an agent when auto-fix is on.
+- **Find work.** `scout` checks whether an idea is worth building, and hands a go to `plan-task`. `plan-task` turns a request into a plan. `poke` finds bugs in a running app. `code-health` finds code worth cleaning up. `checkup` audits the codebase for security, performance and bugs, and `catch` turns production errors into issues. Both file them as `needs-triage` for a human to sort, or queue a few for an agent when auto-fix is on.
 - **Build.** `tackle` takes one issue to a PR. It hands bugs with an unknown cause to `diagnose`, and everything else to `tdd`. `untangle` refactors on its own branch.
 - **Ship.** `babysit` brings PRs to a mergeable state. You merge.
 

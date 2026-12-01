@@ -23,6 +23,7 @@ New to Pixie? Start with the [tutorial](../tutorial/first-issue-to-pr.md) instea
 | `plan-task` | Turns a PM task into a GitHub issue with a build plan | `/pixie:plan-task` + pasted task | `gh` | Yes |
 | `poke` | Pokes at one section of an app for bugs and UX gaps | `/pixie:poke the file tree in the sidebar` | `gh` to file issues (optional) | No |
 | `prune-tests` | Removes redundant tests in one area without losing coverage | `/pixie:prune-tests tests/Billing` | `gh`, coverage and mutation tools | Yes |
+| `scout` | Checks whether a proposed feature is worth building, and gives a verdict and a size | `/pixie:scout let customers save carts` | `gh` to search issues (optional) | Yes |
 | `setup` | Checks tools and maps Pixie's labels to your repo's names (optional) | `/pixie:setup` | `gh` for labels | No |
 | `tackle` | Takes a `ready-for-agent` issue to an open PR | `/pixie:tackle 142` | `gh` | No |
 | `tdd` | Builds a change test-first, red then green | `/pixie:tdd mode=bug #142` | — | Only when asked by name |
@@ -366,6 +367,38 @@ Pokes at **one** section of an app the way a curious, impatient user would, and 
 **Output:** a report at `ai/poke/<date>-<section>.md`, with screenshots in a folder beside it. If `.gitignore` doesn't already ignore `ai/`, it adds that line. The report has a short summary, then one entry per finding, grouped by severity. Each entry says where the problem is, what happens, what users expect, the evidence, and a suggested fix. It ends with a list of missing features users will look for and a list of what it couldn't check.
 
 **Follow-up:** it offers to file S1/S2 findings, or any you pick, as GitHub issues. Run `tackle` on those issues to fix them.
+
+## scout
+
+Checks a feature idea before anyone plans or builds it, and tells you whether it's worth doing. It reads the code the feature would land in, looks at the screens it would change in the running app, and comes back with a verdict, a size, risks and suggestions. It judges fit and cost. It tells you when the answer depends on value it can't see from the code, such as how many users want the feature.
+
+**Argument:** the feature, in your own words, or an issue such as `#42`. Claude may also start it on its own when you ask whether something is worth building.
+
+**How it works:**
+
+1. Restates the feature in one line. If the request has two readings that would change the verdict and the code doesn't settle it, it asks which one you mean.
+2. Reads the code: whether the feature already exists in part (a button with no handler, an unused column), the closest existing feature to copy, and what's missing that the feature would need. If `gh` is signed in and the repo has a GitHub remote, it also searches open issues and PRs.
+3. Looks at the UI in the running app, choosing a way to drive it in the same order as `poke`, and saves a screenshot or two. Where it can, it tries the change in the browser without code, such as flipping a theme attribute.
+4. If an open technical question could change the verdict, it offers a **spike**: the smallest code that answers it, in a throwaway worktree outside your repo. It keeps the diff and deletes the worktree. For a question about the UI's shape, it recommends `/pixie:design` instead.
+5. Gives one verdict and a size (S, M or L), then stops everything it started and restores any tracked file that starting the app changed, such as a lockfile.
+
+**Verdicts:**
+
+| Verdict | Means |
+|---|---|
+| Go | It fits, the cost matches the idea, and nothing blocks it. |
+| Go, with changes | Worth doing in a different shape: smaller, reusing something, or split. A missing foundation that can be built as the first slice of the same work lands here. |
+| Not yet | Something outside this feature has to happen first, such as a separate project, a decision, or work already in progress. |
+| Don't | It already exists, something else covers the need, or the cost far outweighs the idea. |
+
+**Limits:**
+
+- It builds nothing that stays. A spike runs only if you say yes, and asks before installing any dependency.
+- It asks before starting your app with a command it hasn't seen work, and never uses real user accounts or data without asking.
+
+**Output:** a report of about two minutes' reading at `ai/scout/<date>-<slug>.md`, with screenshots and any spike diff in a folder beside it. If `.gitignore` doesn't already ignore `ai/`, it adds that line.
+
+**Follow-up:** on a Go, it offers to hand the feature to `plan-task` in the shape it recommends. On Not yet, it names what has to happen first.
 
 ## prune-tests
 

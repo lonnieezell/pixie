@@ -87,6 +87,7 @@ Pushes and PRs:
 |---|---|---|
 | `.claude/skills/verify-<app>/` | `create-verifier`, edited by `maintain-verifier` | Yes. Commit it. |
 | `ai/poke/<date>-<section>.md` and a screenshot folder beside it | `poke` | No. `poke` adds `ai/` to `.gitignore`. |
+| `ai/scout/<date>-<slug>.md` and a folder beside it for screenshots and any spike diff | `scout` | No. `scout` adds `ai/` to `.gitignore`. |
 | `.prune/<area>/` | `prune-tests` | No. It's added to `.git/info/exclude`. Delete it when you're done. |
 | `docs/agents/pixie-labels.md` | `setup`, or you | Yes. Commit it so everyone uses the same labels. |
 | `docs/agents/design-system.md` | `design-setup`. You edit its `Annotations` and `Rubric overrides` sections. | Yes. Commit it so design work reuses the same components. |
@@ -100,4 +101,4 @@ Pushes and PRs:
 | `.kimun.toml` | You, with `km init` (or `setup` runs it if you say yes) | Your choice. Commit it to share thresholds. |
 | `.code-health-off` | You | Your choice. It turns off the edit hook for the repo. |
 
-`diagnose`, `tdd`, `tackle`, and `plan-task` keep scratch files in a temporary folder outside your repo. `vet` also makes a temporary worktree of the base branch outside your repo, and removes it when it finishes.
+`diagnose`, `tdd`, `tackle`, and `plan-task` keep scratch files in a temporary folder outside your repo. `vet` also makes a temporary worktree of the base branch outside your repo, and removes it when it finishes. `scout` does the same for a spike, if you say yes to one.

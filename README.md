@@ -145,6 +145,7 @@ From here, you can run `/pixie:untangle` to have Claude pick the top hotspot and
 | `plan-task`   | Turns a PM task into a GitHub issue with a build plan       | `/pixie:plan-task` + pasted task                   | `gh`                              |
 | `poke`        | Pokes at one section of an app for bugs and UX gaps         | `/pixie:poke the file tree in the sidebar`         | `gh` to file issues (optional)    |
 | `prune-tests` | Removes redundant tests in one area without losing coverage | `/pixie:prune-tests tests/Billing`                 | `gh`, coverage and mutation tools |
+| `scout`       | Checks whether a proposed feature is worth building, with a verdict and size | `/pixie:scout let customers save carts` | `gh` to search issues (optional)  |
 | `setup`       | Checks tools and maps labels to your repo's names (optional) | `/pixie:setup`                                 | `gh` for labels                   |
 | `tackle`      | Takes a `ready-for-agent` issue to an open PR               | `/pixie:tackle 142`                                | `gh`                              |
 | `tdd`         | Builds a change test-first, red then green                  | `/pixie:tdd mode=bug #142`                         | —                                 |
