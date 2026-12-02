@@ -51,12 +51,11 @@ The baseline and the final full-suite run go in the background, with the Bash to
 ## 1. Pick the issue
 
 **An issue number was given** (`/pixie:tackle 142` or `#142`):
-- `gh issue view 142 --json number,title,state,labels,assignees,updatedAt`. Run the two "Earlier work" commands below in the same batch of parallel calls, since you already know the number.
+- Start with one message of parallel tool calls: `gh issue view 142 --json number,title,state,labels,assignees,updatedAt,author,body,comments`, the two "Earlier work" commands below, and checks 1 to 3 from step 2 (`git status --porcelain`, `gh repo view …`, `gh label list …`). They all only read, so one round trip answers both steps. Don't send them one at a time. Then act on the results in the order below.
 - If it's closed or already has `agent-pr`, stop and say so.
 - If it has `agent-working`, someone may have been interrupted. If `updatedAt` is more than 24 hours ago, ask with AskUserQuestion whether to take it over. Otherwise stop and say so.
 - If it lacks `ready-for-agent`, say so and ask whether to go ahead anyway.
 - If it's assigned to someone, say who and ask whether to go ahead anyway.
-- Only once you're going ahead, fetch the rest: `gh issue view 142 --json author,body,comments`.
 
 **No number was given:**
 ```bash
@@ -78,7 +77,7 @@ If either finds something that belongs to this issue, say so. Then ask whether t
 
 Do every check and the git setup **before** touching labels, so a failure can't leave the issue claimed with no agent on it.
 
-Checks 1 to 3 and the `git fetch` in 4 change nothing in the tree or on the issue, so run them together in one batch of parallel calls, then act on their results in order.
+Checks 1 to 3 change nothing in the tree or on the issue. When step 1 had an issue number, you already ran them there; otherwise run them now as parallel calls in one message. Then act on their results in order. Create missing labels in one Bash call, and run check 4's commands as one Bash call chained with `&&`.
 
 1. **Clean tree.** Run `git status --porcelain`. If it prints anything, stop and say so. Never stash or discard someone's work.
 2. **Permission.** Run `gh repo view --json viewerPermission,defaultBranchRef`. If `viewerPermission` isn't `WRITE`, `MAINTAIN` or `ADMIN`, stop: you couldn't push or edit labels at the end. Note the default branch as `DEFAULT`.
@@ -96,7 +95,7 @@ Checks 1 to 3 and the `git fetch` in 4 change nothing in the tree or on the issu
    gh issue comment N --body "Claimed by agent (run RUN_ID)."
    ```
    Use a random `RUN_ID` (e.g. `openssl rand -hex 4`). Then re-read the issue's comments. If another `Claimed by agent` comment from the last 15 minutes came before yours, another agent won the race. Post `Backing off: claimed by another run.`, switch back to your starting branch, delete your new local branch, and stop. Don't touch the labels; they belong to the winner.
-6. **Baseline.** Make the run's output file (see "Test and lint output"). Start the full test suite once in the background, before changing anything, and go straight on to step 3 while it runs. Nothing in the repo may change until it has finished: step 3 writes only a temp file outside the repo, and step 4 says where to wait. When it's done, note the command, the pass count and any tests that already fail. Step 4 hands this to the skill doing the work, and step 5 checks for *new* failures against it.
+6. **Baseline.** Make the run's output file (see "Test and lint output"). In unattended mode, first look for a saved baseline at `${TMPDIR:-/tmp}/pixie-baseline-SHA.txt`, where `SHA` is `git rev-parse HEAD`. A scheduled job that tackles several issues in a row branches each one from the same commit, so the suite's result on it is already known. If the file exists and names the same test command you would run, use its result, skip the run, and say so in the PR. Otherwise start the full test suite once in the background, before changing anything, and go straight on to step 3 while it runs. Nothing in the repo may change until it has finished: step 3 writes only a temp file outside the repo, and step 4 says where to wait. When it's done, note the command, the pass count and any tests that already fail. In unattended mode, also write those three to the baseline file with the Write tool, and leave that file when the run ends. Step 4 hands the baseline to the skill doing the work, and step 5 checks for *new* failures against it.
 
 From here on, any stop goes through "When stopping". That includes the user interrupting the run: before ending, do the "When stopping" steps.
 
@@ -140,7 +139,7 @@ If the issue turns out to be unclear or contradictory, or needs a design decisio
 
 ## 5. Review
 
-Run these in order. After any step that changes code, re-run the relevant set from `tdd`'s report before moving on, plus the tests for any file the step touched outside that set. The full suite runs only twice: the baseline in step 2 and the final check. Commit each step's changes before the next step.
+Run these in order, except that at `high` risk the security review runs alongside the code review (see 4). After any step that changes code, re-run the relevant set from `tdd`'s report before moving on, plus the tests for any file the step touched outside that set. The full suite runs only twice: the baseline in step 2 and the final check. Commit each step's changes before the next step.
 
 The work is already committed, so the working tree is clean. Point each review at the branch's changes, `origin/DEFAULT...HEAD`, not at uncommitted changes.
 
@@ -148,8 +147,12 @@ The work is already committed, so the working tree is clean. Point each review a
 
 1. **Lint.** Run the project's own linters, formatters, static analysis and type checks (composer/npm scripts, PHPStan, ESLint, `cargo clippy`, etc.). Auto-fix what they fix, then fix the rest by hand. Never disable rules to pass.
 2. **Simplify.** Run `/simplify` on the branch's changes (`origin/DEFAULT...HEAD`). Accept changes that keep behaviour and pass the tests. Simplify runs before code review so the review sees the code that ships. Skip it at tier 1 when `git diff --shortstat origin/DEFAULT...HEAD` shows fewer than 20 lines changed, and say so in the PR.
-3. **Code review.** Run `/code-review` with the tier's effort level as its first argument and the branch as the target, e.g. `/code-review medium agent/N-short-slug`. Always pass the level: the skill otherwise reuses the last level typed. For each finding, check it against the code, then either fix it or note why you're not changing it. If fixes were substantial, run the review once more, this time on only the fix commits: note `HEAD`'s SHA before fixing, then target `SHA..HEAD`. If `/code-review` won't take that range, target the branch again. Two rounds at most.
-4. **Security review (`high` risk only).** Don't run `/security-review` in this conversation. Its prompt says the final reply must be the report and nothing else, which ends the run. Run it in a subagent instead: use the Agent tool (`general-purpose`) with a prompt telling it to run the `security-review` skill on this branch's changes (`origin/DEFAULT...HEAD`) and return the report. The report comes back as the agent's result. Fix every confirmed finding. If one needs a design decision, stop (see "When stopping"). Otherwise, once the findings are fixed (or there were none), go on to the live check.
+3. **Code review.** At `high` risk, start the security review (4) first, then run this while it works. Run `/code-review` with the tier's effort level as its first argument and the branch as the target, e.g. `/code-review medium agent/N-short-slug`. Always pass the level: the skill otherwise reuses the last level typed. For each finding, check it against the code, then either fix it or note why you're not changing it. If fixes were substantial, run the review once more, this time on only the fix commits: note `HEAD`'s SHA before fixing, then target `SHA..HEAD`. If `/code-review` won't take that range, target the branch again. Two rounds at most.
+4. **Security review (`high` risk only).** Don't run `/security-review` in this conversation. Its prompt says the final reply must be the report and nothing else, which ends the run. Run it in a subagent instead: use the Agent tool (`general-purpose`) with a prompt telling it to run the `security-review` skill on this branch's changes (`origin/DEFAULT...HEAD`) and return the report.
+   - Start it as soon as simplify's changes are committed, before the code review, with `run_in_background: true` and `isolation: "worktree"`, so code-review fixes made meanwhile can't change what it reads. Note `HEAD`'s SHA as `REVIEWED`. The worktree starts at the default branch, not at your branch, so tell the agent to run `git checkout --detach REVIEWED` (with the literal SHA) in its worktree before loading the skill; otherwise the skill's diff is empty. The report comes back as the agent's result while you work; don't open the PR until it has.
+   - Fix every confirmed finding. If one needs a design decision, stop (see "When stopping").
+   - If code changed after `REVIEWED` (code-review or security fixes) in a file the review flagged or one that handles auth, permissions, payments, secrets or stored data, run the security review once more, in the foreground, on the whole branch.
+   - Then go on to the live check.
 5. **Live check.** Tests show the code paths work. This step shows the feature works in the running app. Skip it, and say why in the PR, when the project has no verification skill (`.claude/skills/verify-*/`, such as one made by `create-verifier`) or the change touches nothing a user can reach, or `docs/agents/pixie.json` sets `liveVerify.tackle` to `false`.
    - Read the skill's `features/README.md` and pick every feature whose source the branch changes (`git diff --name-only origin/DEFAULT...HEAD`). At tier 3, drive every journey the map lists for those features, not just the most convenient entry point. At tiers 1 and 2, drive each feature's main journey, plus any journey that goes through the changed code.
    - Follow the skill's own Launch, Doctor, Drive, Evidence and Cleanup sections, from this branch's checkout. If the skill says two instances can't run side by side and one you didn't start is already running, skip this step and say so in the PR. Never drive someone else's instance.
@@ -187,7 +190,7 @@ Whenever the run stops before a PR opens (a blocker, a decision only a human can
 - comment on the issue with what was done, what blocked it, and what's needed
 - swap `agent-working` for `agent-blocked`
 - push the branch if it has useful work, and say so in the comment
-- stop any test run still going in the background, then delete the run's output file, if step 2 made one
+- stop any test run or security review still going in the background, then delete the run's output file, if step 2 made one
 
 Never leave an issue labeled `agent-working` with no agent on it.
 
@@ -197,3 +200,4 @@ When the arguments include `unattended`, no human is there to answer:
 - An issue number is required. Without one, stop and say so.
 - Never ask questions. Wherever this skill says to ask, stop instead: the issue has `agent-working` (of any age), lacks `ready-for-agent`, is assigned to someone, or has an earlier branch or PR. These checks all come before the claim, so leave the issue's labels alone and don't comment. Say why in your final output.
 - After the claim, stop through "When stopping" as usual, which tells a human what's needed.
+- Reuse and save the baseline as step 2 describes, so later runs in the same job skip the suite on the same commit.

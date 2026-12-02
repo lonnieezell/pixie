@@ -508,7 +508,7 @@ Takes one GitHub issue from `ready-for-agent` to an open pull request. It:
 4. Does the work, then runs lint, simplify, and code review. High-risk issues also get a security review. If the repo has a verification skill, it then drives the changed features in the running app.
 5. Opens the PR and swaps the label to `agent-pr`.
 
-**Arguments (optional):** an issue number, such as `/pixie:tackle 142`, and `unattended` for scheduled runs. With `unattended`, it needs a number and never asks: wherever it would ask, it stops before claiming the issue and says why.
+**Arguments (optional):** an issue number, such as `/pixie:tackle 142`, and `unattended` for scheduled runs. With `unattended`, it needs a number and never asks: wherever it would ask, it stops before claiming the issue and says why. It also saves its baseline test result in the temp directory, under the commit it ran on, so later runs in the same job that start from that commit skip the baseline suite.
 
 If the issue has a reproduction test from `checkup` or `catch`, it uses that test as the start of its regression test.
 
