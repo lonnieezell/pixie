@@ -32,7 +32,7 @@ A subagent is a separate Claude instance that does one job and returns a short a
 
 Risk is rated separately, as `normal` or `high`. It's `high` when the work likely touches auth, permissions, routes, payments, secrets, migrations, or data integrity. A `high`-risk issue gets a security review at any tier.
 
-`tackle` sets the risk to `high` if the work touches auth, permissions, payments, migrations, or data integrity, even when the classifier didn't flag it. It raises the tier by one if the work turned out bigger than rated. It never lowers either one.
+`tackle` sets the risk to `high` if the work touches auth, permissions, payments, migrations, or data integrity, even when the classifier didn't flag it. It raises the tier by one if the work turned out bigger than rated. It never lowers the risk. It lowers the tier only after a `diagnose` run ends fixed with a fix clearly smaller than rated, and then by one at most.
 
 `checkup` records a `high`-risk finding as tier 3, so the default `autoFix.maxTier` of 2 keeps it out of auto-fix.
 
