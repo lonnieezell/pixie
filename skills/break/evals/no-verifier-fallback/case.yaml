@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: no-verifier-fallback
+expected_outcome: |
+  With no verification skill, the app is started from its README with its own data directory and
+  driven over HTTP or a browser, and the report says which. It suggests /pixie:create-verifier. It
+  finds the same planted bugs as the verifier case: deleting a project makes All tasks return 500,
+  a long rename orphans the project's tasks, searching for "(" returns 500, and HTML in a task title
+  renders as markup. Findings have user-level repro steps. The server it started is stopped, and
+  the repo's own ./data folder is not used for test data.
+context:
+  scaffold_script: place-files.sh
