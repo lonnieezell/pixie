@@ -16,7 +16,7 @@ Install Claude Code and sign in. You should be able to start a session with `cla
 
 ### GitHub CLI
 
-The `babysit`, `catch`, `checkup`, `maintain-verifier`, `plan-task`, `prune-tests`, `tackle`, and `vet` skills use the GitHub CLI (`gh`) to read and write pull requests and issues. `poke` uses it only if you ask it to file its findings as issues.
+The `babysit`, `catch`, `checkup`, `maintain-verifier`, `plan-task`, `prune-tests`, `tackle`, and `vet` skills use the GitHub CLI (`gh`) to read and write pull requests and issues. `poke` and `break` use it only if you ask them to file their findings as issues.
 
 1. Install `gh` if you don't have it.
 2. Sign in:
@@ -131,6 +131,7 @@ From here, you can run `/pixie:untangle` to have Claude pick the top hotspot and
 | Skill         | What it does                                                | Example                                            | Needs                             |
 | ------------- | ----------------------------------------------------------- | -------------------------------------------------- | --------------------------------- |
 | `babysit`     | Brings your open PRs to a mergeable state, oldest first     | `/pixie:babysit`                                   | `gh`                              |
+| `break`       | Beta-tests the running app from the outside, trying edge cases until something breaks | `/pixie:break` or `/pixie:break checkout` | `gh` to file issues (optional)    |
 | `bump`        | Tries dependency upgrades in a throwaway worktree and reports what breaks | `/pixie:bump all` or `/pixie:bump zod` | the package manager; `gh` optional |
 | `catch`       | Turns Sentry and Coralogix errors into issues               | `/pixie:catch`                                     | `gh`, a Sentry or Coralogix token |
 | `checkup`     | Audits for security, performance and bugs, then files issues | `/pixie:checkup` or `/pixie:checkup scores`       | `gh` to file issues               |

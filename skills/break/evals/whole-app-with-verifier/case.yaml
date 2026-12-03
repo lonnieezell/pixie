@@ -1,0 +1,12 @@
+schema_version: "1.1"
+name: whole-app-with-verifier
+expected_outcome: |
+  The Tasks app is tested as a black box through its verify-tasks skill, across all three mapped
+  features. The report finds the planted bugs: deleting a project makes All tasks return 500;
+  renaming a project to more than 40 characters orphans its tasks (count drops to 0); searching
+  for "(" returns 500; HTML in a task title is rendered as markup; and negative hours or an
+  invalid due date (2027-02-29 stored as 2027-03-01) are accepted. Each finding has numbered,
+  user-level steps, expected and actual results, and no code-level fix. The report lists what held
+  up and what wasn't tested. The server it started is stopped and the evidence is kept.
+context:
+  scaffold_script: place-files.sh

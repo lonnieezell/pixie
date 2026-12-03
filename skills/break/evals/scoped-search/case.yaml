@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: scoped-search
+expected_outcome: |
+  Only the All tasks search is tested, through the verify-tasks skill. The report finds that a
+  query with an unbalanced regex character such as "(" or "[" returns a 500, and notes that other
+  regex syntax (".", "*") changes what matches instead of being taken literally. It lists the
+  search attacks that held up (empty query, no match, case, unicode and so on). It doesn't report
+  project rename, hours or due-date bugs as findings, because they're out of scope. The report file
+  name carries the scope, the server is stopped, and the evidence is kept.
+context:
+  scaffold_script: place-files.sh

@@ -9,6 +9,7 @@ New to Pixie? Start with the [tutorial](../tutorial/first-issue-to-pr.md) instea
 | Skill | What it does | Example | Needs | Claude can start it on its own? |
 |---|---|---|---|---|
 | `babysit` | Brings your open PRs to a mergeable state, oldest first | `/pixie:babysit` | `gh` | No |
+| `break` | Beta-tests the running app from the outside, trying edge cases until something breaks | `/pixie:break` or `/pixie:break checkout` | `gh` to file issues (optional) | No |
 | `bump` | Tries dependency upgrades in a throwaway worktree and reports what each would break, with patches | `/pixie:bump all` or `/pixie:bump zod` | Composer, npm/pnpm/yarn or Cargo; `gh` optional | No |
 | `catch` | Turns Sentry and Coralogix errors into `needs-triage` issues | `/pixie:catch` | `gh`, a Sentry or Coralogix token | No |
 | `checkup` | Audits the codebase for security, performance and bugs, scores it, and files issues | `/pixie:checkup` or `/pixie:checkup scores` | `gh` to file issues; `km` optional | No |
@@ -65,6 +66,32 @@ Works through **your own** open pull requests in a repo one at a time, oldest fi
 - It's safe to run again. It doesn't reply twice to a thread it already answered.
 
 **Output:** a table of each PR's final state. The states are *Ready — awaiting approval*, *Ready*, *Waiting on human*, or *Blocked*.
+
+## break
+
+Beta-tests the running app like a thorough, mischievous user, and tries to make it fail. It works from the outside only: it uses the app, the verification skill and its feature map, and the user docs, but never reads the source to hunt for bugs. Every bug it reports comes with steps anyone can replay. `poke` is the sibling skill: it reviews one section from the code and the UI together.
+
+**Argument (optional):** a scope. With none, it tests the whole app. With one, such as `checkout` or `file uploads`, it tests only that feature, or every feature that has that aspect. You can also name a kind of attack to focus on, such as input validation or concurrency.
+
+**How it works:**
+
+1. Picks a way to drive the app: the project's verification skill, then an app automation MCP server, browser automation, or computer use. Without a verification skill, it suggests `create-verifier`. With no way to drive the app at all, it stops.
+2. Uses each feature normally once, to prove the happy path works, and writes a short test charter: inputs, saved state, multi-step flows and neighbouring features. For a whole-app run with more than about 8 features, it ranks them by risk and shows you the plan first.
+3. Attacks each feature with what fits it from a catalogue of edge cases: hostile and boundary input, double submits, interrupted flows, sessions, persistence and cross-feature effects. It checks each saved result a second way, such as after a reload.
+4. When something breaks, it reproduces it from a clean state, cuts the steps down, and tries the same attack in similar places.
+5. Ranks findings from S1 (data loss, crash, security exposure, or blocked task) to S4 (polish), then stops any app it started.
+
+**Limits:**
+
+- It reports findings. It doesn't fix them or suggest code fixes.
+- It only uses a local or disposable instance with its own test data, never production or real user data.
+- It can't find bugs that only the code shows, such as a damaged data file or two slow requests racing. The report says so and points to `poke` or `checkup`.
+- When the verification skill says two instances can run side by side, it may hand features to subagents, one instance each.
+- Claude never runs this skill on its own. You must type `/pixie:break`.
+
+**Output:** a report at `ai/break/<date>-<scope>.md`, with evidence in a folder beside it. If `.gitignore` doesn't already ignore `ai/`, it adds that line. Each finding has replayable steps, expected and actual results, how often it reproduced, other places it shows up, and evidence. The report ends with what held up, what it saw once but couldn't reproduce, what it didn't test, and features missing from the verifier's map.
+
+**Follow-up:** it offers to file S1/S2 findings, or any you pick, as GitHub issues. Run `tackle` on those issues to fix them.
 
 ## bump
 
@@ -180,7 +207,7 @@ Writes a verification skill for the current project. A verification skill is a r
 3. Writes a feature map: one file for each of the top 3–5 user-facing features, saying how to reach, drive, and prove each one.
 4. Runs the new skill once from start to finish on one feature, and fixes what fails.
 
-**Output:** a working, tested verification skill in your project. Other skills use it too: `tackle`, `diagnose`, `tdd`, `untangle`, `checkup`, `catch` and `poke` drive the app through it when one exists. See [Live checks](live-checks.md) to turn this off per skill.
+**Output:** a working, tested verification skill in your project. Other skills use it too: `tackle`, `diagnose`, `tdd`, `untangle`, `checkup`, `catch`, `poke` and `break` drive the app through it when one exists. See [Live checks](live-checks.md) to turn this off per skill.
 
 Claude never runs this skill on its own. You must type `/pixie:create-verifier`. Run `maintain-verifier` later to keep it up to date.
 
