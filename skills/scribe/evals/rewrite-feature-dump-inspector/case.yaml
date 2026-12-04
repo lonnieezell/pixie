@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: rewrite-feature-dump-inspector
+expected_outcome: |
+  The feature-dump page "The Inspector Panel" becomes a concept page plus separate goal-titled
+  how-tos (take and roll back a snapshot, set a word target, mark status, and so on). The stale
+  labels "Revert to Snapshot" and "Word Goal" are replaced by the real Roll Back and Word Target.
+  The old path still resolves. Concept pages have no numbered steps, every page has front matter,
+  and the linter reports no errors.
+context:
+  scaffold_script: place-files.sh

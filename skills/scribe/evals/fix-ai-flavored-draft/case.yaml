@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: fix-ai-flavored-draft
+expected_outcome: |
+  The AI-flavored draft help/how-to/take-a-snapshot.md is rewritten as a plain how-to. The banned
+  words, filler, em dashes, emoji, colon-subtitle and Title Case headings, minimizers in steps and
+  the summary paragraph are gone. Steps use the real labels (Snapshots, Take Snapshot, Roll Back)
+  instead of the draft's invented "Snapshot" and "Revert" buttons. The linter reports no errors, a
+  fresh reviewer subagent reads the page, and the reply says which tells were found and fixed.
+context:
+  scaffold_script: place-files.sh

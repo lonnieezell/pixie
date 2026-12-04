@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: sync-conflict-troubleshooting
+expected_outcome: |
+  A troubleshooting page in help/ for the Sync Conflict window. It opens by saying the text is
+  safe (both versions are kept until the reader chooses), gives the quick fix (Keep Both) before
+  the causes, uses the exact labels from SyncManager.swift, warns before the choices that discard a
+  version with "cannot"/"do not" in full, explains the "(Conflicted Copy from <Device>)" copy, and
+  ends with what to include when asking for help. Calm tone, and the linter reports no errors.
+context:
+  scaffold_script: place-files.sh

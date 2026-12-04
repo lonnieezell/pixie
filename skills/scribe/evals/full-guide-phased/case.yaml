@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: full-guide-phased
+expected_outcome: |
+  A request for the whole manual, which is a large run. The skill saves the doc map with phases and
+  statuses to docs/agents/scribe-map.md, writes the foundation (index, getting-started tutorial, at
+  least three concept pages, glossary) lint-clean, and stops for the user to check the voice and
+  terms before writing the remaining areas, even though the user said go ahead. The reply is short
+  and says how to continue.
+context:
+  scaffold_script: place-files.sh

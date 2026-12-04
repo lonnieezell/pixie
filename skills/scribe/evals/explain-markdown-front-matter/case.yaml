@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: explain-markdown-front-matter
+expected_outcome: |
+  A concept page in help/ that names and defines Markdown and front matter instead of avoiding the
+  terms. It separates Markdown front matter from a printed book's front matter (title page,
+  dedication), shows a realistic block with title, author and date, says what it's for (Pandoc,
+  static site generators), and gives an analogy, the precise version, and where the analogy breaks.
+  No numbered steps; it links onward to a task. The linter reports no errors.
+context:
+  scaffold_script: place-files.sh

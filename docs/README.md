@@ -34,6 +34,7 @@ Install it first. See [Prerequisites](../README.md#prerequisites) and [Install t
 | Turn production errors into issues | `catch` | [Turn production errors into issues](how-to/turn-production-errors-into-issues.md) |
 | Run `checkup` and `catch` on a schedule | `checkup`, `catch` | [Schedule checkup and catch](how-to/schedule-checkup-and-catch.md) |
 | Get Claude's last reply in plain words | `huh` | [Skills reference](reference/skills.md#huh) |
+| Write or fix the help pages my app's users read | `scribe` | [Skills reference](reference/skills.md#scribe) |
 | Change or turn off the edit hook | — | [Tune the code-health hook](how-to/tune-the-code-health-hook.md) |
 
 ## All docs

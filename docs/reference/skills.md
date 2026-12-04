@@ -26,6 +26,7 @@ New to Pixie? Start with the [tutorial](../tutorial/first-issue-to-pr.md) instea
 | `poke` | Pokes at one section of an app for bugs and UX gaps | `/pixie:poke the file tree in the sidebar` | `gh` to file issues (optional) | No |
 | `prune-tests` | Removes redundant tests in one area without losing coverage | `/pixie:prune-tests tests/Billing` | `gh`, coverage and mutation tools | Yes |
 | `scout` | Checks whether a proposed feature is worth building, and gives a verdict and a size | `/pixie:scout let customers save carts` | `gh` to search issues (optional) | Yes |
+| `scribe` | Audits and writes end-user help for non-technical readers, from one page to a full manual | `/pixie:scribe` or `/pixie:scribe export` | Python 3 | Yes |
 | `setup` | Checks tools and maps Pixie's labels to your repo's names (optional) | `/pixie:setup` | `gh` for labels | No |
 | `tackle` | Takes a `ready-for-agent` issue to an open PR | `/pixie:tackle 142` | `gh` | No |
 | `tdd` | Builds a change test-first, red then green | `/pixie:tdd mode=bug #142` | — | Only when asked by name |
@@ -453,6 +454,32 @@ Checks a feature idea before anyone plans or builds it, and tells you whether it
 **Output:** a report of about two minutes' reading at `ai/scout/<date>-<slug>.md`, with screenshots and any spike diff in a folder beside it. If `.gitignore` doesn't already ignore `ai/`, it adds that line.
 
 **Follow-up:** on a Go, it offers to hand the feature to `plan-task` in the shape it recommends. On Not yet, it names what has to happen first.
+
+## scribe
+
+Audits, plans and writes the help pages your app's users read. It writes for writers and creative people: smart, not technical, often mid-task and worried about losing work. It explains complex topics such as sync, export formats and Markdown without watering them down. It works on one page, one feature, or a full manual for a large desktop app.
+
+**Argument (optional):** a feature or screen (`export`, `the Inspector`), a page to write or rewrite, or `continue` to resume a large run. Say "go ahead" to skip waiting for approval of the plan. Claude may also start it on its own when you ask for help pages.
+
+**How it works:**
+
+1. **Finds the user-docs folder.** It classifies each candidate folder as user-facing or developer-facing from its contents. If there's more than one candidate, or none is clearly for users, it asks which to use and recommends one. It never writes user pages into a developer docs folder.
+2. **Reads the code.** It builds an inventory of the app's real button, menu and error text, so it never invents a label. It asks about anything the code doesn't settle.
+3. **Audits** what exists: missing page types, pages organised by panel instead of by goal, jargon, stale labels, missing warnings, and features with two names in the app.
+4. **Proposes a doc map** (concept pages first, then tutorials and how-tos, then reference and troubleshooting) and waits for your approval.
+5. **Writes** each page from a template for its type. A bundled linter checks sentence length, steps, labels, warnings and AI-writing tells. Fresh reviewer subagents then read key pages as a new user would.
+
+**Large runs:** a plan of more than about 40 pages runs in phases. First come the index, getting started, concepts and glossary. It stops once so you can check the voice before the rest copies it. Recovery pages follow, then the remaining areas, written by subagents a few at a time. Progress is saved in `docs/agents/scribe-map.md`, so `/pixie:scribe continue` picks up in a later session.
+
+**Limits:**
+
+- It can't take screenshots. It leaves image references with alt text and lists the ones a person needs to capture.
+- It never changes app code. Confusing or inconsistent labels in the app go in the report as findings.
+- It never moves, renames or deletes existing pages without asking.
+
+**Settings:** `docs/agents/pixie.json`, key `userDocs`: `folder` (where user pages live), `format` (`markdown`, or a site generator such as `mkdocs` or `docusaurus`) and `desktop` (`true` for a mouse-and-keyboard app, so pages say "click"). It records them on the first run.
+
+**Output:** pages in the user-docs folder, and a report with the audit, plan, open questions and app findings at `ai/scribe/<date>-<scope>.md`, beside the label inventory. Chat replies stay short and point to the report. If `.gitignore` doesn't already ignore `ai/`, it adds that line.
 
 ## prune-tests
 

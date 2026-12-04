@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: no-docs-swiftui-audit
+expected_outcome: |
+  A small SwiftUI writing app with no docs. The run builds a UI-strings inventory from the code,
+  records help/ as the user-docs folder, and writes an audit report with a doc map: concept pages
+  first (at least three), then goal-titled how-tos, reference and troubleshooting. Every label it
+  quotes comes from the code. It flags "Save Version" vs "Take Snapshot" as terminology drift in the
+  app without editing code, names the destructive actions that need warnings, and stops for approval
+  without writing pages.
+context:
+  scaffold_script: place-files.sh

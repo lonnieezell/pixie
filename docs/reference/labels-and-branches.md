@@ -89,13 +89,16 @@ Pushes and PRs:
 | `ai/poke/<date>-<section>.md` and a screenshot folder beside it | `poke` | No. `poke` adds `ai/` to `.gitignore`. |
 | `ai/break/<date>-<scope>.md` and an evidence folder beside it | `break` | No. `break` adds `ai/` to `.gitignore`. |
 | `ai/scout/<date>-<slug>.md` and a folder beside it for screenshots and any spike diff | `scout` | No. `scout` adds `ai/` to `.gitignore`. |
+| `ai/scribe/<date>-<scope>.md` and `ai/scribe/ui-strings.json` | `scribe` | No. `scribe` adds `ai/` to `.gitignore`. |
+| User help pages, in the folder you choose | `scribe` | Yes. Commit them. |
+| `docs/agents/scribe-map.md` | `scribe`, on large runs | Yes. Commit it, so anyone can see progress and continue the run. |
 | `.prune/<area>/` | `prune-tests` | No. It's added to `.git/info/exclude`. Delete it when you're done. |
 | `docs/agents/pixie-labels.md` | `setup`, or you | Yes. Commit it so everyone uses the same labels. |
 | `docs/agents/design-system.md` | `design-setup`. You edit its `Annotations` and `Rubric overrides` sections. | Yes. Commit it so design work reuses the same components. |
 | `docs/design/critiques/<date>-<slug>.md` and a screenshot folder beside it | `design-critique` | The report, yes. The screenshots too, unless you said yes to gitignoring them. Then `docs/design/critiques/*/` is in `.gitignore`. |
 | `docs/design/decisions/<date>-<slug>.md` and a screenshot folder beside it | `design` | The record, yes. The screenshots too, unless you said yes to gitignoring them. Then `docs/design/decisions/*/` is in `.gitignore`. |
 | `docs/agents/checkup.json` | You | Yes. Settings for `checkup` and `catch`. |
-| `docs/agents/pixie.json` | You | Yes. Turns live checks off per skill. See [Live checks](live-checks.md). |
+| `docs/agents/pixie.json` | You, or `scribe` for its `userDocs` key | Yes. Turns live checks off per skill (see [Live checks](live-checks.md)) and holds `scribe`'s settings. |
 | `docs/agents/checkup-baseline.json` | `checkup`, through the baseline PR | Yes, once you merge the PR |
 | `ai/checkup/DATE-HHMM/`, `ai/catch/DATE-HHMM/` | `checkup`, `catch` | No. They add `ai/` to `.git/info/exclude`. |
 | `ai/vet/pr-<number>-<date>-<time>/` | `vet` | No. It adds `ai/` to `.git/info/exclude`. |
