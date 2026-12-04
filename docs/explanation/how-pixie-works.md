@@ -13,6 +13,7 @@ flowchart LR
         PT[plan-task]
         PK[poke]
         BK[break]
+        WK[walk]
         CK[checkup]
         CT[catch]
         CH[code-health]
@@ -31,6 +32,7 @@ flowchart LR
     PT -- issue --> L{{ready-for-agent}}
     PK -- issues --> L
     BK -- issues --> L
+    WK -- issues --> L
     CK -- issues --> L
     CT -- issues --> L
     L --> TK
@@ -43,11 +45,11 @@ flowchart LR
     UT -- branch --> H
 ```
 
-- **Find work.** `scout` checks whether an idea is worth building, and hands a go to `plan-task`. `plan-task` turns a request into a plan. `poke` finds bugs in a running app, and `break` beta-tests it from the outside. `code-health` finds code worth cleaning up. `checkup` audits the codebase for security, performance and bugs, and `catch` turns production errors into issues. Both file them as `needs-triage` for a human to sort, or queue a few for an agent when auto-fix is on.
+- **Find work.** `scout` checks whether an idea is worth building, and hands a go to `plan-task`. `plan-task` turns a request into a plan. `poke` finds bugs in a running app, `break` beta-tests it from the outside, and `walk` watches a first-time user try a real task in it. `code-health` finds code worth cleaning up. `checkup` audits the codebase for security, performance and bugs, and `catch` turns production errors into issues. Both file them as `needs-triage` for a human to sort, or queue a few for an agent when auto-fix is on.
 - **Build.** `tackle` takes one issue to a PR. It hands bugs with an unknown cause to `diagnose`, and everything else to `tdd`. `untangle` refactors on its own branch.
 - **Ship.** `babysit` brings PRs to a mergeable state. You merge.
 
-The rest of the skills support this loop. `how` and `huh` help you understand code and replies. `create-verifier` and `maintain-verifier` give the agents a way to drive your app, which `tackle`, `diagnose`, `tdd`, `untangle`, `checkup`, `catch`, `poke` and `break` then use. `prune-tests` trims redundant tests without weakening the suite. `scribe` writes the help pages your app's users read.
+The rest of the skills support this loop. `how` and `huh` help you understand code and replies. `create-verifier` and `maintain-verifier` give the agents a way to drive your app, which `tackle`, `diagnose`, `tdd`, `untangle`, `checkup`, `catch`, `poke`, `break` and `walk` then use. `prune-tests` trims redundant tests without weakening the suite. `scribe` writes the help pages your app's users read.
 
 GitHub is the shared record. Issues hold the plan, labels show where each issue is, and PRs hold the result. Pixie uses GitHub for this even when your team plans work in another tool, such as Jira. That keeps the record of the code next to the code.
 
@@ -56,7 +58,7 @@ GitHub is the shared record. Issues hold the plan, labels show where each issue 
 Pixie draws a firm line around a few decisions and always leaves them to you:
 
 - **Approving a plan.** `plan-task` shows you the draft and waits. Its decisions table lists the calls a reviewer might make differently, so you can catch a wrong guess before any code exists.
-- **Starting work.** An issue only enters the agent queue when it has `ready-for-agent`. You add it, or say yes when `plan-task`, `poke`, `break` or `prune-tests` offers to. If your repo already has its own workflow labels, `/pixie:setup` maps Pixie's labels to them. Setup is optional. Without it, the skills use the default names.
+- **Starting work.** An issue only enters the agent queue when it has `ready-for-agent`. You add it, or say yes when `plan-task`, `poke`, `break`, `walk` or `prune-tests` offers to. If your repo already has its own workflow labels, `/pixie:setup` maps Pixie's labels to them. Setup is optional. Without it, the skills use the default names.
 - **Merging.** No skill merges, approves, or closes a PR. `babysit`'s best result is "Ready". Its job ends where yours starts.
 - **Human review.** `babysit` never resolves or argues with a human reviewer's comment. If a human asked for changes, it doesn't push to that PR at all.
 

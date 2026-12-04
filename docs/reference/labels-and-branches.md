@@ -11,7 +11,7 @@ Each label below is a **role**. By default, a role's label is its name. To use d
 | Role | Meaning | Who adds it | Who removes it |
 |---|---|---|---|
 | `needs-triage` | Filed by an agent. A human decides whether it's real. | `checkup` and `catch`, on every issue they file | You, when you triage it. Auto-fix swaps it for `ready-for-agent`. `plan-task`, when it plans from the issue. |
-| `ready-for-agent` | Queued for an agent | You, `checkup` or `catch` auto-fix, or `plan-task`, `poke`, `break` or `prune-tests` when filing issues if you say yes | `tackle`, when it claims the issue |
+| `ready-for-agent` | Queued for an agent | You, `checkup` or `catch` auto-fix, or `plan-task`, `poke`, `break`, `walk` or `prune-tests` when filing issues if you say yes | `tackle`, when it claims the issue |
 | `agent-working` | An agent has claimed the issue | `tackle` | `tackle`, when it opens a PR or stops |
 | `agent-pr` | A PR is open for the issue | `tackle` | No one. The issue closes when the PR merges. |
 | `agent-blocked` | An agent stopped and needs a human. Its comment says why. | `tackle` | You, after you handle it |
@@ -24,7 +24,7 @@ If an issue has had `agent-working` for more than 24 hours, the run was probably
 
 ### Label map
 
-`tackle`, `plan-task`, `poke`, `break`, `prune-tests`, `checkup` and `catch` read `docs/agents/pixie-labels.md` if it exists. For each role, they use the label in its "Label in this repo" column. If the file is missing, they use the role names.
+`tackle`, `plan-task`, `poke`, `break`, `walk`, `prune-tests`, `checkup` and `catch` read `docs/agents/pixie-labels.md` if it exists. For each role, they use the label in its "Label in this repo" column. If the file is missing, they use the role names.
 
 Labels created by `setup` get these colors. Labels created by `tackle` or `plan-task` get GitHub's default color.
 
@@ -76,7 +76,7 @@ Pushes and PRs:
 | `plan-task` | Creates the issue, or writes the plan into the source issue if you planned from one and chose to update it. Adds `ready-for-agent` only if you say yes. No other labels, assignees, or milestones unless you ask. When planning from an existing issue, removes `needs-triage` from that issue. |
 | `tackle` | A claim comment, a tier comment such as `Tier 2 (medium, normal risk), route implement: ...`, and a comment saying why if it stops |
 | `babysit` | A reply on every review-bot thread it handles: `Fixed in <sha>: ...`, `Not changing: ...`, or a note that it's deferred to maintainers |
-| `poke`, `break` | Issues for the findings you pick, one per finding |
+| `poke`, `break`, `walk` | Issues for the findings you pick, one per finding |
 | `vet` | One review on the PR, with inline comments, only after you approve its exact text. The verdict is the one you pick: Comment, Request changes or Approve. |
 | `prune-tests` | Issues for the tests that need a human, if you say yes. Attended mode only. |
 | `checkup`, `catch` | Issues for confirmed high and critical findings, or private draft security advisories. A "still present" comment on an open issue, at most once a week. A "queued for auto-fix" comment when auto-fix promotes an issue. Each one starts with an AI-generated notice. |
@@ -88,6 +88,8 @@ Pushes and PRs:
 | `.claude/skills/verify-<app>/` | `create-verifier`, edited by `maintain-verifier` | Yes. Commit it. |
 | `ai/poke/<date>-<section>.md` and a screenshot folder beside it | `poke` | No. `poke` adds `ai/` to `.gitignore`. |
 | `ai/break/<date>-<scope>.md` and an evidence folder beside it | `break` | No. `break` adds `ai/` to `.gitignore`. |
+| `ai/walk/<date>/report.md`, a folder per journey beside it, and `ai/walk/brief-<app>.md` | `walk` | No. `walk` adds `ai/` to `.gitignore` unless git already ignores it. |
+| `.claude/skills/verify-<app>/goals/` | `walk`, when you approve seeded or new goals | Yes. Commit them with the verification skill, so later walks can repeat them. |
 | `ai/scout/<date>-<slug>.md` and a folder beside it for screenshots and any spike diff | `scout` | No. `scout` adds `ai/` to `.gitignore`. |
 | `ai/scribe/<date>-<scope>.md` and `ai/scribe/ui-strings.json` | `scribe` | No. `scribe` adds `ai/` to `.gitignore`. |
 | User help pages, in the folder you choose | `scribe` | Yes. Commit them. |

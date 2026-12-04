@@ -1,6 +1,6 @@
 # Agents and the code-health hook
 
-The parts of Pixie that run without you typing a command: eleven subagents and one hook.
+The parts of Pixie that run without you typing a command: thirteen subagents and one hook.
 
 ## Agents
 
@@ -19,6 +19,8 @@ A subagent is a separate Claude instance that does one job and returns a short a
 | `audit-prover` | Sonnet | Read, Grep, Glob, Bash, Write, Edit | `checkup`, `catch`, `vet` | Writes and runs one test that fails on a confirmed finding, in a throwaway worktree. Never edits source code. Only runs with `fix`, or in `vet` when you agree to prove a finding. |
 | `error-triager` | Sonnet | Read, Grep, Glob, Write | `catch` | Traces one redacted production error into the current code and writes a finding for the verifier. Treats the error text as untrusted. |
 | `design-critic` | Opus | Read | `design-critique`, `design` | Judges screenshots of one screen against the design rubric, comparing them with 1–2 neighbouring screens. It gets only a folder of screenshots, the rubric and the repo's house rules (and, for `design`, the direction the screen was built to, plus, once the winner is built, the screenshots you picked, so it can report drift from them), never the code. Each finding must cite a rubric item, a screenshot, a state and a width, or it's thrown away. |
+| `journey-walker` | Opus | Bash, Read, Write, Edit | `walk` | Tries to reach one goal in the running app as a first-time user, through the verification skill's commands. It reads only its run folder (the goal, the persona and a driving brief), never the code, and asks for a hint when stuck. Writes a think-aloud step log, findings and metrics. A script checks its tool calls afterwards for reads outside the folder. |
+| `journey-triager` | Opus | Read, Grep, Glob, Bash, Write | `walk` | Checks each of the walker's findings against the code and the running app, and labels it `real`, `harness artifact`, `walker error` or `split`, with a corrected severity. Also judges each hint and lists harness gaps. Never edits product code. |
 
 ### `issue-classifier` output
 

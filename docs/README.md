@@ -27,6 +27,7 @@ Install it first. See [Prerequisites](../README.md#prerequisites) and [Install t
 | Refactor messy code | `untangle` | [Clean up hotspots](how-to/clean-up-hotspots.md) |
 | Find bugs and UX gaps in the running app | `poke` | [Find bugs and UX gaps](how-to/find-ux-bugs.md) |
 | Beta-test the whole app, or one feature, before real users do | `break` | [Skills reference](reference/skills.md#break) |
+| See where a first-time user gets lost doing a real task | `walk` | [Skills reference](reference/skills.md#walk) |
 | Explore design directions for a screen and pick one | `design` | [Design a feature](how-to/design-a-feature.md) |
 | Let agents drive my app | `create-verifier`, `maintain-verifier` | [Find bugs and UX gaps](how-to/find-ux-bugs.md) |
 | Remove redundant tests | `prune-tests` | [Prune a test suite](how-to/prune-a-test-suite.md) |
