@@ -32,6 +32,7 @@ New to Pixie? Start with the [tutorial](../tutorial/first-issue-to-pr.md) instea
 | `tdd` | Builds a change test-first, red then green | `/pixie:tdd mode=bug #142` | — | Only when asked by name |
 | `untangle` | Refactors a hotspot or a named area until it's clean | `/pixie:untangle src/Billing` | `km` | Yes |
 | `vet` | Reviews someone else's PR and posts one review after you approve it | `/pixie:vet 142` | `gh` | No |
+| `walk` | Walks one user goal through the running app as a first-time user, and sorts what tripped them up | `/pixie:walk share a plan` or `/pixie:walk all` | A verification skill, Python 3; `gh` to file issues (optional) | No |
 
 **Claude can start it on its own** means Claude may load the skill when your request matches, without the slash command. For example, asking "what should we refactor?" can load `code-health`.
 
@@ -652,4 +653,31 @@ Reviews **one** pull request written by someone else. It focuses on what reading
 **Output:** a draft review, sorted into Blocking, Should fix, Question and Nit (three at most), with a suggested verdict and a Coverage line saying what it did and didn't check. Its run files, including `review.md`, go to `ai/vet/pr-<number>-<date>-<time>/`. It adds `ai/` to `.git/info/exclude`.
 
 **Follow-up:** you choose to post with the suggested verdict, post as a comment only, edit the draft first, or not post. Posting sends everything as one review, with inline comments on the lines the PR changed. When it finishes, it returns you to the branch or commit you started on. See [Review someone else's pull request](../how-to/review-a-pr.md).
+
+## walk
+
+Watches a first-time user try to get one real thing done in the running app, such as "send a beta reader a formatted copy of the book", and finds where they lose their way: finding things, understanding them, knowing whether an action worked, and recovering from a wrong turn. It covers a task that crosses several screens. `poke` covers one section's code, `design-critique` one screen's looks, and `break` hostile input.
+
+**Argument:** a goal file, or a goal in your own words, plus an optional persona. `all` walks every saved goal, one after another.
+
+**How it works:**
+
+1. Checks the project's verification skill against what a walk needs from it, such as a role-and-name outline of the screen, the live menu bar, and actions that fail loudly. It reads the skill's docs first, then runs a few quick probes once the app is up. It says what's missing and carries on, marking findings a missing item could have caused as low-confidence.
+2. Agrees the goal and persona with you before anything launches. Goals are files saved next to the verification skill's feature map, so later runs can repeat them. If there are none yet, it offers to write three from the feature map.
+3. Copies only the goal, the persona and a short guide to the harness commands into a sealed run folder. A hidden Setup step in the goal file prepares the app's test data, and the walker never sees it.
+4. A `journey-walker` subagent tries the goal as the persona would, seeing only that folder and the screen. It writes a think-aloud log of each step. When stuck, it asks for a hint, and Claude answers with one entry from the feature map. A hint it needed counts as a finding, and a request no entry answers is a gap in the map.
+5. A script checks the walker's tool calls for reads outside its folder and files left in the repo, lists its harness commands, and counts the images it viewed.
+6. A `journey-triager` subagent, which can read the code, checks every finding against the code and the app. It labels each one `real`, `harness artifact`, `walker error`, or `split` into real and not-real halves, and corrects the severity.
+7. Restarts the app from its Baseline before the next goal.
+
+**Limits:**
+
+- It needs a verification skill. Without one, it stops and recommends `create-verifier`.
+- It drives one app instance and walks goals one at a time. Each goal often takes 10–20 minutes.
+- The walker stops before steps the harness can't do, such as a native Save dialog. The goal file says where.
+- Claude never runs this skill on its own. You must type `/pixie:walk`.
+
+**Output:** a report at `ai/walk/<date>/report.md`, with each goal's run folder, triage and audit beside it. If git doesn't already ignore `ai/`, it adds that line to `.gitignore`. The report has each goal's outcome and costs (actions, backtracks, hints, images viewed, dead ends, tokens, tool calls, time), then the real findings ranked S1 to S4, each with a suggested action. Hints, gaps in the feature map, and gaps in the verification skill have their own sections, apart from the findings.
+
+**Follow-up:** it asks once whether to fix, file or leave the findings, and what to do with the gaps in the verification skill: run `maintain-verifier`, file them as one issue, or leave them. Run `tackle` on the issues to fix them.
 

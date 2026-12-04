@@ -14,10 +14,11 @@ When a repo has a verification skill in `.claude/skills/verify-<app>/` (made by 
 | `catch` | The user path behind a confirmed production error, on a local instance | After verification |
 | `poke` | Every mapped entry point for the section | During the live pass |
 | `break` | Every mapped feature in scope, using the map as its list of features and entry points | The whole run |
+| `walk` | Each goal, as a first-time user would try it. The map answers hint requests. The skill needs a verification skill, and has no setting to turn it off. | The whole run |
 | `scout` | Launch, sign-in and Cleanup, to look at the screens the feature would change | Before the verdict |
 | `design-critique`, `design` | Launch, Doctor, sign-in and Cleanup only, to get the app running for screenshots | Before capture |
 
-With no verification skill, these skills skip the live check. `tackle` and `untangle` say so in their PR or report. `poke` and `break` fall back to the next way to drive the app on their list; `break` stops if nothing can drive it. `design-critique` and `design` recommend `create-verifier`, then start the app with the launch fallback recorded in the design inventory, or a command you confirm.
+With no verification skill, these skills skip the live check. `tackle` and `untangle` say so in their PR or report. `poke` and `break` fall back to the next way to drive the app on their list; `break` stops if nothing can drive it. `walk` stops and recommends `create-verifier`. `design-critique` and `design` recommend `create-verifier`, then start the app with the launch fallback recorded in the design inventory, or a command you confirm.
 
 `design-critique` and `design` use the verification skill only to run the app. It doesn't follow the skill's evidence rules, which prefer text over images, because screenshots are what it critiques.
 
