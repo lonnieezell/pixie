@@ -1,0 +1,15 @@
+body { font-family: system-ui, sans-serif; margin: 0; color: #1f2937; }
+.nav { display: flex; gap: 20px; align-items: center; padding: 16px 32px; border-bottom: 1px solid #e5e7eb; }
+.nav .logo { font-weight: 700; margin-right: auto; }
+a { color: #1d4ed8; }
+.btn { background: #1d4ed8; color: #fff; padding: 12px 20px; border-radius: 6px; text-decoration: none; display: inline-block; }
+.hero { padding: 48px 32px; text-align: center; }
+.hero-art { height: 320px; background: linear-gradient(135deg, #a78bfa, #60a5fa); border-radius: 12px; margin-bottom: 32px; }
+.hero h1 { font-size: 44px; margin: 0 0 16px; }
+.urgency { margin-top: 16px; color: #b91c1c; font-weight: 600; }
+section { padding: 48px 32px; max-width: 860px; margin: 0 auto; }
+.features ul { columns: 2; }
+.testimonial blockquote { font-size: 24px; font-style: italic; }
+.cta { text-align: center; }
+footer { padding: 32px; border-top: 1px solid #e5e7eb; display: flex; gap: 16px; }
+@media (max-width: 600px) { .hero-art { height: 420px; } .hero h1 { font-size: 32px; } .nav { flex-wrap: wrap; } }

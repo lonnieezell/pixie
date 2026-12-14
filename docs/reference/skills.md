@@ -22,6 +22,7 @@ New to Pixie? Start with the [tutorial](../tutorial/first-issue-to-pr.md) instea
 | `how` | Explains how part of the codebase works | `/pixie:how does authentication work` | — | Yes |
 | `huh` | Restates Claude's last reply in plain language | `/pixie:huh` | — | No |
 | `maintain-verifier` | Keeps a verification skill in step with the app | `/pixie:maintain-verifier` | `gh` | No |
+| `pitch` | Audits a marketing page or a whole site against StoryBrand and other messaging methods, then reworks it | `/pixie:pitch /` or `/pixie:pitch site` | Node and Playwright, or a browser MCP; Python 3; `gh` to file issues (optional) | No |
 | `plan-task` | Turns a PM task into a GitHub issue with a build plan | `/pixie:plan-task` + pasted task | `gh` | Yes |
 | `poke` | Pokes at one section of an app for bugs and UX gaps | `/pixie:poke the file tree in the sidebar` | `gh` to file issues (optional) | No |
 | `prune-tests` | Removes redundant tests in one area without losing coverage | `/pixie:prune-tests tests/Billing` | `gh`, coverage and mutation tools | Yes |
@@ -374,6 +375,54 @@ Keeps a verification skill made by `create-verifier` in step with the app. Apps 
 **Output:** one of three results. *Clean* means nothing needed fixing. *Changed* means it opened one PR of tested fixes. *Blocked* means it couldn't finish, and it says why.
 
 Claude never runs this skill on its own. You must type `/pixie:maintain-verifier`.
+
+## pitch
+
+Checks whether a marketing page makes its case to the visitor it's meant for, and makes it better.
+- **The backbone is StoryBrand (SB7):** the customer is the hero, the brand is the guide, and the page has to pass the grunt test. Within about 5 seconds, a visitor should be able to say what you offer, how it makes their life better, and how to get it.
+- **Other methods fill the gaps StoryBrand leaves:**
+  - positioning (April Dunford, Geoffrey Moore, the competitor swap test);
+  - proof and risk (Copyhackers, Jobs to Be Done, MECLABS);
+  - line-level copy (Harry Dry, readability);
+  - focus and friction (LIFT, MECLABS);
+  - fit to the visitor's awareness level (Eugene Schwartz) and to B2B buying groups (Gartner).
+
+None of these methods has controlled evidence that it raises conversion, so the report says which lens a change improves, never that it will lift conversion.
+
+**Argument:** a route or URL (`/`, `/pricing`), `site` for the whole site, or `resume` to carry on a site run that stopped.
+
+**How it works:**
+
+1. Reads `docs/agents/pitch.md`: the audience, each page's goal, traffic source and awareness level, competitors, customer words and verified facts. If it's missing, it drafts it from the repo and the site, and asks you to confirm.
+2. Captures the page as a visitor sees it: the first screen at 390 and 1280 wide, and the full page. It also extracts the text, buttons, links, images and form fields in reading order. A script measures the reading grade, filler words, CTA labels and where they repeat, and form fields.
+3. A `pitch-critic` subagent, which sees only the screenshots, the text and the context, rates about 50 checks across seven lenses: first impression, story, positioning, proof and risk, copy, focus and friction, and fit. A script turns the ratings into a 0–10 score per lens and a pass or fail for the grunt test. The critic also fills in the BrandScript and positioning statement the page implies, gaps included. A copy finding must quote the page exactly, or it's thrown away.
+4. Maps each finding to the file and line its words live in.
+5. Writes 3–5 rewrite variants for each weak slot (the headline, a CTA, the plan section…), each from a different method's angle. A script drops variants that use filler words, break the slot's word limit, or use a number that isn't in the page or your verified facts. A `pitch-judge` subagent then scores the rest, plus the current copy, blind. The winner is the candidate that ranks first on the most lenses, among those the judge says fix the finding and that don't repeat an earlier slot's winner. If the current copy wins, the report says to keep it. Fixes with only one right text, such as one CTA label everywhere, are listed as direct fixes and skip the contest.
+6. Writes the report, then asks once whether to fix, file or leave the findings.
+
+For a whole site, it reads the sitemap (or the routes, or the nav), sorts pages into key pages (home, product, pricing, about, landing and role pages, at most 10) and light ones (blog, docs, legal), and asks you to confirm. Key pages get the full audit. Light pages get a first-screen capture. A site-level critic then checks that the pages tell one story: the same message and CTA, no contradicting numbers, and product pages that fit the brand's story. Progress is saved, so `/pixie:pitch resume` picks up where it stopped.
+
+**Limits:**
+
+- It judges what visitors see. With no way to capture the page (no Playwright and no browser MCP), it stops. It never judges from the code alone.
+- Rewrites use only facts from the page or your context file. Anything else becomes a `[placeholder]` for you to fill in.
+- Pages taller than 12,800px are cut off for the screenshots, and the report says so.
+- Claude never runs this skill on its own. You must type `/pixie:pitch`.
+
+**Output:** `ai/pitch/<date>-<slug>/report.md`, with the screenshots and the run's JSON beside it. If git doesn't already ignore `ai/`, it adds that line to `.gitignore`. The report has:
+- the grunt test, and what a stranger would say the page offers;
+- the seven lens scores;
+- the BrandScript and positioning the page implies;
+- the findings ranked S1 to S4, each with its source file and line;
+- the winning rewrites, with every candidate's scores;
+- the structure changes.
+
+A site run writes `ai/pitch/<date>-site/report.md`, linking each page's report.
+
+**Follow-up:**
+- **Fix** is a full rework. It applies the winning rewrites and builds or reorders sections with your existing components, leaving `[placeholder]`s for facts only you can supply. Then it runs your checks and re-captures the page, and a fresh critic scores it again. The report gets a before-and-after table that lists any check that got worse. It doesn't commit.
+- **File** opens one issue per finding you pick.
+- **Leave** keeps the report.
 
 ## plan-task
 

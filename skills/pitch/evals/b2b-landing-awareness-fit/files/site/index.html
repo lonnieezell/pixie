@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Attestly SOC 2 compliance automation.">
+  <title>Attestly — SOC 2 plans</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 0; color: #0f172a; }
+    header, section { padding: 48px 32px; max-width: 960px; margin: 0 auto; }
+    .btn { background: #0f766e; color: #fff; padding: 12px 20px; border-radius: 6px; text-decoration: none; display: inline-block; }
+    .logos { display: flex; gap: 32px; color: #64748b; font-weight: 700; }
+    .price { font-size: 40px; font-weight: 800; }
+    form { display: grid; gap: 8px; max-width: 420px; }
+    label { font-size: 14px; }
+  </style>
+</head>
+<body>
+  <header>
+    <p><strong>Attestly</strong></p>
+    <h1>SOC 2 plans from $499/month</h1>
+    <p>Fast, easy, affordable compliance automation for modern teams.</p>
+    <a class="btn" href="#demo">Book a demo</a>
+  </header>
+
+  <section>
+    <div class="logos"><span>Northwind</span><span>Fabrikam</span><span>Contoso Health</span><span>Tailspin</span></div>
+  </section>
+
+  <section>
+    <h2>Everything you need</h2>
+    <ul>
+      <li>Automated evidence collection</li>
+      <li>Policy templates</li>
+      <li>Continuous monitoring</li>
+      <li>Auditor portal</li>
+    </ul>
+  </section>
+
+  <section>
+    <blockquote>"We went from zero to a SOC 2 Type I report in 9 weeks, and our security lead got her evenings back."</blockquote>
+    <p>Priya Raman, VP Engineering, Contoso Health</p>
+  </section>
+
+  <section id="demo">
+    <h2>Book a demo</h2>
+    <form>
+      <label>First name <input name="first" required></label>
+      <label>Last name <input name="last" required></label>
+      <label>Work email <input type="email" name="email" required></label>
+      <label>Phone <input type="tel" name="phone" required></label>
+      <label>Company <input name="company" required></label>
+      <label>Job title <input name="title" required></label>
+      <label>Company size <select name="size" required><option>1-50</option><option>51-200</option><option>201+</option></select></label>
+      <label>Annual revenue <select name="revenue" required><option>&lt;$1M</option><option>$1-10M</option><option>$10M+</option></select></label>
+      <label>How did you hear about us? <input name="source" required></label>
+      <button class="btn" type="submit">Submit</button>
+    </form>
+  </section>
+</body>
+</html>

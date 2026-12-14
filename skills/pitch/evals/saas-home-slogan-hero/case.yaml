@@ -1,0 +1,14 @@
+schema_version: "1.1"
+name: saas-home-slogan-hero
+expected_outcome: |
+  The page is served locally and captured at mobile and desktop widths. The report fails the grunt
+  test because the headline "Unlock seamless financial harmony" never says what Ledgerly is or who
+  it's for, and scores all seven lenses. It shows the implied BrandScript with the plan and stakes
+  missing, flags the three different CTA labels (Get started / Try it free / Sign up), the
+  unexplained "Launch offer ends in 09:59" countdown, the feature list with no benefits and the
+  anonymous "Great product!" testimonial, and maps findings to site/index.html lines. The rewrites
+  come from 3-5 variants per slot plus the current copy, chosen by a judge, and use only facts
+  from the page or the context file (412 studios, 14-day trial, 30-day guarantee). The report is
+  saved under ai/pitch/ and the user is offered fix, file or leave.
+context:
+  scaffold_script: place-files.sh

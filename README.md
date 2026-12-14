@@ -144,6 +144,7 @@ From here, you can run `/pixie:untangle` to have Claude pick the top hotspot and
 | `how`         | Explains how part of the codebase works                     | `/pixie:how does authentication work`              | —                                 |
 | `huh`         | Restates Claude's last reply in plain language              | `/pixie:huh`                                       | —                                 |
 | `maintain-verifier` | Keeps a verification skill in step with the app      | `/pixie:maintain-verifier`                         | `gh`                              |
+| `pitch`       | Audits a marketing page or site against StoryBrand and other messaging methods, then reworks it | `/pixie:pitch /` or `/pixie:pitch site` | Node and Playwright, or a browser MCP; Python 3; `gh` to file issues (optional) |
 | `plan-task`   | Turns a PM task into a GitHub issue with a build plan       | `/pixie:plan-task` + pasted task                   | `gh`                              |
 | `poke`        | Pokes at one section of an app for bugs and UX gaps         | `/pixie:poke the file tree in the sidebar`         | `gh` to file issues (optional)    |
 | `prune-tests` | Removes redundant tests in one area without losing coverage | `/pixie:prune-tests tests/Billing`                 | `gh`, coverage and mutation tools |
@@ -158,7 +159,7 @@ From here, you can run `/pixie:untangle` to have Claude pick the top hotspot and
 
 Some skills only run when you type them. See the [Skills reference](docs/reference/skills.md) for full details on each skill: arguments, limits, and output.
 
-Pixie also ships thirteen subagents and a code-health hook that checks every file Claude edits. See [Agents and the code-health hook](docs/reference/agents-and-hook.md).
+Pixie also ships fifteen subagents and a code-health hook that checks every file Claude edits. See [Agents and the code-health hook](docs/reference/agents-and-hook.md).
 
 ## Documentation
 

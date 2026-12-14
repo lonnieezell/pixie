@@ -1,0 +1,13 @@
+schema_version: "1.1"
+name: site-mode-contradictions
+expected_outcome: |
+  The skill finds the four pages from the sitemap, treats home, pricing and about as key pages and
+  the blog page as light, and saves resumable state. Each key page gets its own report with lens
+  scores. The site report flags the contradictions between pages, naming both pages each time:
+  400 studios (home) vs over 1,000 (about), and a 14-day trial (home) vs a 30-day trial (pricing),
+  with the context's verified facts saying 400 and 14 days. It flags the three CTA labels across
+  pages (Start free trial / Try Framewise / Get a demo) and the about page's story ("for
+  photographers, videographers, designers and agencies of every size") drifting from the brand's
+  photo-studio story. It links each page report.
+context:
+  scaffold_script: place-files.sh

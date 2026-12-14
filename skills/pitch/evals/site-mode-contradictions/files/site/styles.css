@@ -1,0 +1,7 @@
+body { font-family: Georgia, serif; margin: 0; color: #1c1917; }
+nav { display: flex; gap: 20px; padding: 16px 32px; align-items: center; }
+nav .logo { font-weight: 700; margin-right: auto; }
+.btn { background: #9a3412; color: #fff; padding: 12px 20px; border-radius: 4px; text-decoration: none; display: inline-block; }
+.hero, section { padding: 40px 32px; max-width: 820px; margin: 0 auto; }
+.small { color: #57534e; font-size: 14px; }
+footer { padding: 32px; }

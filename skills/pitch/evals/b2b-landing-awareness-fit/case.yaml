@@ -1,0 +1,13 @@
+schema_version: "1.1"
+name: b2b-landing-awareness-fit
+expected_outcome: |
+  The report sees that the page opens with price ("SOC 2 plans from $499/month") although the
+  context says the visitors are problem-aware cold LinkedIn traffic, so the first screen doesn't
+  match the ad's problem (the blocked enterprise deal). It flags "Fast, easy, affordable" as a
+  claim any competitor could make (no differentiation against Vanta, Drata or consultants), the
+  missing answers for the buying group (security, integrations, cost for the CFO), the nine
+  required demo-form fields, the "Submit" button label and the lack of any transitional offer. It
+  credits the named, specific Contoso Health testimonial and the logos rather than asking for
+  testimonials. Rewrites use only the context's verified facts.
+context:
+  scaffold_script: place-files.sh
