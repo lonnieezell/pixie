@@ -1,0 +1,56 @@
+{
+  "updated": "2026-12-14",
+  "about": "Phrases and patterns that make web copy read as generated. Tells change with each model generation (55-72% between versions in one 2026 study), so this list goes stale: update it, and keep its date current. Words marked weak are ordinary marketing words that 2026 models overuse; they are counted but never flagged alone. See references/research/tells.md for the sources.",
+  "words": {
+    "strong": [
+      "delv(e|es|ed|ing)", "tapestry", "testament", "realms?", "underscor(e|es|ed|ing)", "showcas(e|es|ed|ing)",
+      "pivotal", "crucial", "intricate", "intricacies", "meticulous(ly)?", "vibrant", "boasts?", "bolster(s|ed|ing)?",
+      "garner(s|ed|ing)?", "foster(s|ed|ing)?", "enhanc(e|es|ed|ing)", "elevat(e|es|ed|ing)", "empower(s|ed|ing|ment)?",
+      "harness(es|ed|ing)?", "leverag(e|es|ed|ing)", "seamless(ly)?", "robust", "streamlin(e|es|ed|ing)",
+      "effortless(ly)?", "supercharg(e|es|ed|ing)", "unleash(es|ed|ing)?", "unlock(s|ed|ing)?",
+      "revolutioni[sz](e|es|ed|ing)", "revolutionary", "transformative", "game[- ]chang(er|ers|ing)",
+      "cutting[- ]edge", "state[- ]of[- ]the[- ]art", "best[- ]in[- ]class", "world[- ]class", "next[- ]gen(eration)?",
+      "innovative", "holistic", "synerg(y|ies)", "multifaceted", "paramount", "unparalleled", "unrivall?ed",
+      "groundbreaking", "plethora", "myriad", "embark(s|ed|ing)?", "ever[- ]evolving", "fast[- ]paced",
+      "nestled", "curated", "bespoke", "resonat(e|es|ed|ing)", "landscape", "journey", "navigat(e|ing) the"
+    ],
+    "weak": [
+      "comprehensive", "tailored", "dependable", "quietly", "steady", "prioriti[sz](e|es|ed|ing)", "practical",
+      "dynamic", "valuable", "insights?", "essential", "powerful", "intuitive", "crafted", "elegant"
+    ]
+  },
+  "ok": [
+    "landscape (orientation|mode|page|format|layout|photograph|photography|architect|design|gardening)",
+    "hero('|’)s journey", "customer journey map", "enhanced (security|protection) mode", "unlock(s|ed)? (the|your) (door|phone|screen|account)"
+  ],
+  "patterns": [
+    {"check": "tells.residue", "label": "chatbot residue", "any": true,
+     "re": "\\b(i hope this helps|certainly!|great question|would you like me to|as an ai\\b|as a language model|as of my (last|latest) (update|knowledge)|i can('|’)t browse|here('|’)s (a|an|the) (revised|rewritten|updated) (version|copy))"},
+    {"check": "tells.residue", "label": "placeholder", "any": true,
+     "re": "\\[(needs|company|your|insert|product|brand|customer|client|name|city|date)\\b[^\\]]*\\]|\\binsert[_ ][a-z]+\\b|\\blorem ipsum\\b|\\b20\\d\\d-xx-xx\\b|\\{\\{[^}]+\\}\\}"},
+    {"check": "tells.residue", "label": "markdown or citation leak", "any": true,
+     "re": "\\*\\*[^*\\n]{2,60}\\*\\*|(^|\\n)#{1,6} \\S|```|\\[[^\\]\\n]{1,80}\\]\\((https?:|/)[^)\\s]*\\)|oaicite|contentReference|utm_source=(chatgpt|openai|perplexity|copilot|gemini|claude)"},
+    {"check": "tells.constructions", "label": "trailing -ing clause",
+     "re": ",\\s+(highlighting|underscoring|emphasi[sz]ing|showcasing|ensuring|reflecting|fostering|enhancing|enabling|empowering|allowing|making it|paving|cementing|solidifying|unlocking|driving|delivering|transforming)\\b"},
+    {"check": "tells.constructions", "label": "corrective framing", "allow": "contrast",
+     "re": "\\bnot (just|only|simply|merely) (a |an |the |about )?[^.;!?]{1,60}?[,;—–-]+ ?(but|it('|’)s|it is|we('|’)re|this is)\\b|\\b(it|this|that)('|’)s not (just |only |about )?[^.;!?]{1,60}?[,;.—–] ?(it|this|that)('|’)s\\b|\\b(isn|aren)('|’)t (just |only |about )?[^.;!?]{1,60}?[,;.—–] ?(it|this|they)('|’)(s|re)\\b|\\bno [^.,;!?]{1,25}, no [^.,;!?]{1,25}[,.—–] ?just\\b|\\brather than (merely|just|simply)\\b|\\bmore than just\\b"},
+    {"check": "tells.constructions", "label": "masked contrast", "allow": "contrast",
+     "re": "(^|[.!?]\\s+)Not (a |an |the |just |another )?[a-z][^.!?]{0,40}\\.|\\bthe real (story|question|problem|answer|secret) (is|isn('|’)t)\\b|\\bis a symptom[.;,]"},
+    {"check": "tells.constructions", "label": "copula avoidance",
+     "re": "\\b(serves|stands|acts|functions) as (a|an|the|your|our)\\b|\\brepresents a (new|significant|major|bold)\\b"},
+    {"check": "tells.signposting", "label": "signposting or summary",
+     "re": "\\bit('|’)s (worth noting|important to (note|remember|understand))\\b|\\bit is (worth noting|important to note)\\b|\\blet('|’)s (dive|delve|explore|take a (closer )?look|break (it|this) down|unpack)\\b|\\bin this (article|guide|post|page|section),? (we|you)\\b|\\bwhen it comes to\\b|\\bin (summary|conclusion|essence)\\b|\\bultimately,|\\bat the end of the day\\b|\\b(additionally|furthermore|moreover),"},
+    {"check": "tells.signposting", "label": "stock opener",
+     "re": "(^|[.!?]\\s+)(in today('|’)s|in (a|an|the) (world|era|age) (where|of)|whether you('|’)re an? |imagine (a world|if)|picture this)"},
+    {"check": "tells.signposting", "label": "hedge stack",
+     "re": "\\b(may|might|could) (potentially|possibly|perhaps)\\b|\\bcan help (you )?(to )?potentially\\b"},
+    {"check": "tells.formula", "label": "marketing formula",
+     "re": "\\bunlock (the (full )?(power|potential)|your)\\b|\\ball[- ]in[- ]one (platform|solution|tool|place)\\b|\\bsay goodbye to\\b|,? reimagined\\b|\\bbuilt for (teams|people|those|creators|businesses) (who|that)\\b|\\bwhere [a-z]+ meets [a-z]+\\b|\\bthe future of [a-z ]{2,30} is (here|now)\\b|\\b(elevate|transform|revolutioni[sz]e|supercharge|level up) your\\b|\\bready to (get started|transform|take|elevate|level up|join)\\b|\\b(to|on) the next level\\b|\\blook no further\\b|\\bwe('|’)ve got you covered\\b|\\btake the guesswork out\\b|\\b(passionate|obsessed) about\\b|\\bour mission is to (empower|help|enable|make)\\b|\\bteam of (dedicated|passionate|experienced|talented) (professionals|experts|individuals)\\b|\\bwe take [a-z ]{2,25} seriously\\b|\\b(trusted|loved) by (thousands|millions|teams everywhere|businesses (of all sizes|worldwide))\\b|\\b(the|your) (ultimate|go-to) (solution|platform|tool|destination)\\b|\\bdesigned with you in mind\\b|\\bwhat sets us apart\\b|\\bin the heart of\\b"},
+    {"check": "tells.attribution", "label": "vague attribution",
+     "re": "\\b(studies|research|experts|industry (reports|leaders|experts)|data|surveys) (show|shows|suggest|suggests|agree|say|says|prove|proves|have shown)\\b|\\b(it is|it('|’)s) (widely|generally) (known|accepted|agreed)\\b"},
+    {"check": "tells.attribution", "label": "inflated significance",
+     "re": "\\b(a|is a|stands as a) testament to\\b|\\bplays? an? (crucial|pivotal|key|vital|significant|important) role\\b|\\b(setting|sets) the stage for\\b|\\bleaves? an? (indelible|lasting) mark\\b|\\bmarks? a (significant|pivotal|major) (step|milestone|shift)\\b|\\bthe way (we|you|teams|people|our team|your team|businesses) (work|works|live|think|build|operate)\\b"},
+    {"check": "specific.quotes", "label": "initial-only attribution",
+     "re": "^[—–-]?\\s*[A-Z][a-z]+ [A-Z]\\.,? (?:[A-Z][a-z]+ ?){0,3}(Manager|Director|Owner|Founder|CEO|Lead|Designer|Marketer|Specialist|Consultant|Freelancer|User|Customer)?$"}
+  ]
+}

@@ -155,6 +155,7 @@ From here, you can run `/pixie:untangle` to have Claude pick the top hotspot and
 | `tdd`         | Builds a change test-first, red then green                  | `/pixie:tdd mode=bug #142`                         | —                                 |
 | `untangle`    | Refactors a hotspot or a named area until it's clean        | `/pixie:untangle src/Billing`                      | `km`                              |
 | `vet`         | Reviews someone else's PR and posts one review after you approve it | `/pixie:vet 142`                           | `gh`                              |
+| `voice`       | Finds the copy on a page or site that reads as generated, and rewrites it so it sounds like a person who knows the business wrote it | `/pixie:voice /` or `/pixie:voice site` | Node and Playwright, or a browser MCP; Python 3; `gh` to file issues (optional) |
 | `walk`        | Walks one user goal through the running app as a first-time user, and sorts what tripped them up | `/pixie:walk share a plan` or `/pixie:walk all` | A verification skill, Python 3; `gh` to file issues (optional) |
 
 Some skills only run when you type them. See the [Skills reference](docs/reference/skills.md) for full details on each skill: arguments, limits, and output.

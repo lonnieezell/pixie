@@ -33,6 +33,7 @@ New to Pixie? Start with the [tutorial](../tutorial/first-issue-to-pr.md) instea
 | `tdd` | Builds a change test-first, red then green | `/pixie:tdd mode=bug #142` | — | Only when asked by name |
 | `untangle` | Refactors a hotspot or a named area until it's clean | `/pixie:untangle src/Billing` | `km` | Yes |
 | `vet` | Reviews someone else's PR and posts one review after you approve it | `/pixie:vet 142` | `gh` | No |
+| `voice` | Finds the copy on a page or site that reads as generated, and rewrites it so it sounds like a person who knows the business wrote it | `/pixie:voice /` or `/pixie:voice site` | Node and Playwright, or a browser MCP; Python 3; `gh` to file issues (optional) | No |
 | `walk` | Walks one user goal through the running app as a first-time user, and sorts what tripped them up | `/pixie:walk share a plan` or `/pixie:walk all` | A verification skill, Python 3; `gh` to file issues (optional) | No |
 
 **Claude can start it on its own** means Claude may load the skill when your request matches, without the slash command. For example, asking "what should we refactor?" can load `code-health`.
@@ -702,6 +703,55 @@ Reviews **one** pull request written by someone else. It focuses on what reading
 **Output:** a draft review, sorted into Blocking, Should fix, Question and Nit (three at most), with a suggested verdict and a Coverage line saying what it did and didn't check. Its run files, including `review.md`, go to `ai/vet/pr-<number>-<date>-<time>/`. It adds `ai/` to `.git/info/exclude`.
 
 **Follow-up:** you choose to post with the suggested verdict, post as a comment only, edit the draft first, or not post. Posting sends everything as one review, with inline comments on the lines the PR changed. When it finishes, it returns you to the branch or commit you started on. See [Review someone else's pull request](../how-to/review-a-pr.md).
+
+## voice
+
+Finds the copy on a web page that reads as generated, templated or hollow, and rewrites it so it sounds like a person who knows the business wrote it. On pages whose job is to sell, it also makes the copy sell better line by line. Positioning, page structure and the StoryBrand story stay with `pitch`.
+
+It aims at what readers notice, not at what AI detectors score. Readers who use AI tools every day spot generated copy by its vocabulary, its structure, its lack of originality, its quotes and its tidy endings, and they keep spotting it after the vocabulary is cleaned up. Readers also trust copy less when they suspect a machine wrote it, most of all emotional copy such as about pages. The fix that holds up is specific, first-hand, true detail, so the skill never invents any. It never says a page *was* written by AI, never runs a detector, and never promises a conversion lift: no study shows that removing tells raises conversion. The sources are in `skills/voice/references/research/`.
+
+**Argument:** a route or URL (`/`, `/about`), `site` for the whole site, or `resume` to carry on a site run that stopped. It works only on pages whose source is in the current repo.
+
+**How it works:**
+
+1. Reads `docs/agents/voice.md`, the voice profile. If it's missing, it drafts one from the brand's best human writing in the repo (blog posts with a byline, founder notes, the README), and asks you to confirm it, each page's job (`sell`, `explain`, `legal` or `support`) when your request doesn't make it clear, and house style that looks like a tell, such as dashes. If `docs/agents/pitch.md` exists, it uses its customer words and verified facts.
+2. Captures the page's visible text, title, meta description and first screen, and a script scans it for tells:
+   - marker words ("seamless", "elevate", "a testament to");
+   - reflexive constructions ("not just X, it's Y" and its masked forms, trailing ", ensuring…" clauses, "serves as");
+   - stock marketing formulas ("Unlock the power of", "Ready to get started?");
+   - signposting, vague attribution and chatbot residue;
+   - matching card grids, emoji lists, stacked fragments;
+   - flat sentence rhythm and dash density.
+
+   The tell list is a dated data file, because tells change with each model generation.
+3. A `voice-reader` subagent, which sees only the text, the first-screen shots, the scan and the voice file, reads the page first and gives its impression (`human`, `mixed` or `generated`). It then confirms or dismisses each scan hit in its place and rates 25 checks across five lenses: generated patterns, sameness, specific and true, sounds like them, and line-level selling. A script turns the ratings into a 0–10 score per lens. A finding must quote the page exactly, or it's thrown away.
+4. Maps each finding to the file and line its words live in.
+5. Writes 3–5 rewrite variants for each weak passage, each from a different angle (plain, specific, customer words, first-hand, opinion, cut, voice). A script drops any variant that has a tell, loses a number or a fact the passage must keep, adds a number not in the page or the voice file, rewords a quotation, or reads above grade 9. A `voice-judge` subagent scores the rest, plus the current copy, blind. It also watches for de-AI traps, such as a dash swapped for a semicolon or "Real X. Not Y.". Deleting the passage can run as one of the candidates, so a cut competes with rewrites. Fixes with one right text, such as deleting "I hope this helps!" or replacing a claim that contradicts a verified fact, are direct fixes and skip the contest.
+6. Writes the report, then asks once whether to fix, file or leave the findings.
+
+For a whole site, it scans every page, then gives the full read and contest to key pages (home, product, pricing, about, landing pages, and any page with clusters of tells, at most 10). A script finds phrases shared across pages and tells repeated on several pages, which usually come from one component, so one fix covers them all. Progress is saved, so `/pixie:voice resume` picks up where it stopped.
+
+**Limits:**
+
+- It judges the page visitors get. With no way to capture it (no Playwright and no browser MCP), it stops.
+- Rewrites use only facts from the page or the voice file. Anything else becomes a `[NEEDS: …]` placeholder and a question for you. It never rewrites testimonials or quoted speech.
+- The scan's thresholds come from studies that didn't measure marketing pages, so they're leads for the reader to weigh, not verdicts.
+- For health, safety, sustainability, financial or investor claims, the report says a qualified person must review the final text after the last AI edit.
+- Claude never runs this skill on its own. You must type `/pixie:voice`.
+
+**Output:** `ai/voice/<date>-<slug>/report.md`, with the shots and the run's JSON beside it. If git doesn't already ignore `ai/`, it adds that line to `.gitignore`. The report has:
+- the reader's first impression and its top cues;
+- the five lens scores and what the scan measured;
+- the findings ranked S1 to S4, each with its source file and line;
+- the direct fixes and the winning rewrites, with every candidate's scores;
+- the owner questions: the real material only you can supply.
+
+A site run writes `ai/voice/<date>-site/report.md`, linking each key page's report.
+
+**Follow-up:**
+- **Fix** applies the winning rewrites and direct fixes, leaving `[NEEDS: …]` placeholders visible. Then it runs your checks and re-captures the page, a fresh reader reads it again, and the report gets a before-and-after table that lists any check that got worse. It doesn't commit.
+- **File** opens one issue per finding you pick.
+- **Leave** keeps the report.
 
 ## walk
 

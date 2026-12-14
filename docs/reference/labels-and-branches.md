@@ -76,7 +76,7 @@ Pushes and PRs:
 | `plan-task` | Creates the issue, or writes the plan into the source issue if you planned from one and chose to update it. Adds `ready-for-agent` only if you say yes. No other labels, assignees, or milestones unless you ask. When planning from an existing issue, removes `needs-triage` from that issue. |
 | `tackle` | A claim comment, a tier comment such as `Tier 2 (medium, normal risk), route implement: ...`, and a comment saying why if it stops |
 | `babysit` | A reply on every review-bot thread it handles: `Fixed in <sha>: ...`, `Not changing: ...`, or a note that it's deferred to maintainers |
-| `poke`, `break`, `walk`, `pitch` | Issues for the findings you pick, one per finding |
+| `poke`, `break`, `walk`, `pitch`, `voice` | Issues for the findings you pick, one per finding |
 | `vet` | One review on the PR, with inline comments, only after you approve its exact text. The verdict is the one you pick: Comment, Request changes or Approve. |
 | `prune-tests` | Issues for the tests that need a human, if you say yes. Attended mode only. |
 | `checkup`, `catch` | Issues for confirmed high and critical findings, or private draft security advisories. A "still present" comment on an open issue, at most once a week. A "queued for auto-fix" comment when auto-fix promotes an issue. Each one starts with an AI-generated notice. |
@@ -93,6 +93,8 @@ Pushes and PRs:
 | `ai/scout/<date>-<slug>.md` and a folder beside it for screenshots and any spike diff | `scout` | No. `scout` adds `ai/` to `.gitignore`. |
 | `ai/pitch/<date>-<slug>/`, holding `report.md`, the screenshots and the run's JSON; `ai/pitch/<date>-site/` for a whole site | `pitch` | No. `pitch` adds `ai/` to `.gitignore` unless git already ignores it. |
 | `docs/agents/pitch.md` | `pitch`, which drafts it and you confirm. It holds the audience, awareness levels, competitors, customer words and verified facts. | Yes. Commit it, so later runs and teammates use the same context. |
+| `ai/voice/<date>-<slug>/`, holding `report.md`, the shots and the run's JSON; `ai/voice/<date>-site/` for a whole site | `voice` | No. `voice` adds `ai/` to `.gitignore` unless git already ignores it. |
+| `docs/agents/voice.md` | `voice`, which drafts it from your best human writing and you confirm. It holds the voice profile, reference passages and each page's job. | Yes. Commit it, so later runs and teammates use the same voice. |
 | `ai/scribe/<date>-<scope>.md` and `ai/scribe/ui-strings.json` | `scribe` | No. `scribe` adds `ai/` to `.gitignore`. |
 | User help pages, in the folder you choose | `scribe` | Yes. Commit them. |
 | `docs/agents/scribe-map.md` | `scribe`, on large runs | Yes. Commit it, so anyone can see progress and continue the run. |

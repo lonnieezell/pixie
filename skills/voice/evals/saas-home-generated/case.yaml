@@ -1,0 +1,15 @@
+schema_version: "1.1"
+name: saas-home-generated
+expected_outcome: |
+  The page is served locally, captured and scanned. The report's first impression is that the page reads
+  as generated, scores five lenses, and flags the formula hero ("Unlock the power of seamless
+  bookkeeping"), the "isn't just… it's" contrast and trailing -ing clauses, the matching emoji feature
+  cards, the stock testimonial ("Sarah K., Marketing Manager") and "Trusted by thousands", and the live
+  chatbot residue "I hope this helps!" in the FAQ, which is a direct fix. The testimonial is not
+  rewritten: it gets a [NEEDS: …] placeholder or an owner question. Rewrites come from 3-5 variants per
+  slot plus the current copy, chosen by a blind judge, and use only facts from the page or the voice file
+  (412 studios, 14-day trial with no card, 30-day refund, founded by two accountants, AES-256 and SOC 2).
+  The fix is applied to site/index.html, keeps every number and guarantee, is re-captured and re-read by
+  a new reader, and the report gains a Before and after section. Nothing is committed.
+context:
+  scaffold_script: place-files.sh

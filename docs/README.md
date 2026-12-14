@@ -29,6 +29,7 @@ Install it first. See [Prerequisites](../README.md#prerequisites) and [Install t
 | Beta-test the whole app, or one feature, before real users do | `break` | [Skills reference](reference/skills.md#break) |
 | See where a first-time user gets lost doing a real task | `walk` | [Skills reference](reference/skills.md#walk) |
 | Check whether a marketing page or site makes its case, and rework it | `pitch` | [Skills reference](reference/skills.md#pitch) |
+| Make a page or site sound like a person wrote it, not a model | `voice` | [Skills reference](reference/skills.md#voice) |
 | Explore design directions for a screen and pick one | `design` | [Design a feature](how-to/design-a-feature.md) |
 | Let agents drive my app | `create-verifier`, `maintain-verifier` | [Find bugs and UX gaps](how-to/find-ux-bugs.md) |
 | Remove redundant tests | `prune-tests` | [Prune a test suite](how-to/prune-a-test-suite.md) |

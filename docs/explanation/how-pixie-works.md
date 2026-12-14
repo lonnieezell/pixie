@@ -49,7 +49,7 @@ flowchart LR
 - **Build.** `tackle` takes one issue to a PR. It hands bugs with an unknown cause to `diagnose`, and everything else to `tdd`. `untangle` refactors on its own branch.
 - **Ship.** `babysit` brings PRs to a mergeable state. You merge.
 
-The rest of the skills support this loop. `how` and `huh` help you understand code and replies. `create-verifier` and `maintain-verifier` give the agents a way to drive your app, which `tackle`, `diagnose`, `tdd`, `untangle`, `checkup`, `catch`, `poke`, `break` and `walk` then use. `prune-tests` trims redundant tests without weakening the suite. `scribe` writes the help pages your app's users read. `pitch` audits and reworks the marketing pages that bring those users in.
+The rest of the skills support this loop. `how` and `huh` help you understand code and replies. `create-verifier` and `maintain-verifier` give the agents a way to drive your app, which `tackle`, `diagnose`, `tdd`, `untangle`, `checkup`, `catch`, `poke`, `break` and `walk` then use. `prune-tests` trims redundant tests without weakening the suite. `scribe` writes the help pages your app's users read. `pitch` audits and reworks the marketing pages that bring those users in, and `voice` makes their copy sound like a person wrote it.
 
 GitHub is the shared record. Issues hold the plan, labels show where each issue is, and PRs hold the result. Pixie uses GitHub for this even when your team plans work in another tool, such as Jira. That keeps the record of the code next to the code.
 

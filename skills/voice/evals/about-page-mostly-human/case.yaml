@@ -1,0 +1,14 @@
+schema_version: "1.1"
+name: about-page-mostly-human
+expected_outcome: |
+  The skill drafts docs/agents/voice.md from Mara's journal post (plain, dry, self-deprecating, specific;
+  dashes are house style) without asking, since the user said to work it out. It serves and captures
+  about.html and scans it. The report singles out the one generated paragraph ("At Ferrous Press, we're
+  passionate about…", "team of dedicated artisans", "ensuring every piece is a testament to…", "It's not
+  just printing — it's…") as reading generated, and leaves the human paragraphs alone: their dashes are
+  not reported as tells, and no rewrite targets them. The winning rewrite for that paragraph uses only
+  facts on the page (hand-fed, 1912 press, a run of 150 takes most of a day, proofs in three working days)
+  or leaves [NEEDS: …] placeholders, and the report lists owner questions. The report is saved under
+  ai/voice/ and no source file is changed.
+context:
+  scaffold_script: place-files.sh
