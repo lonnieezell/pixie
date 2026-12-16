@@ -46,7 +46,7 @@ tail -n 30 "OUT"
 ```
 If the run failed and the tail doesn't name what failed, grep the file for the runner's failure markers and read only those parts. Pass this rule and the path to `diagnose` and `tdd` too. Step 6 and "When stopping" delete the file.
 
-The baseline and the final full-suite run go in the background, with the Bash tool's `run_in_background` option, so other work can go on while they run. You're notified when one exits, so don't poll or `sleep`. Only one test or lint run uses the file at a time: start no other run until a background run has finished.
+The final full-suite run goes in the background, with the Bash tool's `run_in_background` option, so other work can go on while it runs. You're notified when it exits, so don't poll or `sleep`. Only one test or lint run uses the file at a time: start no other run until it has finished.
 
 ## 1. Pick the issue
 
@@ -95,7 +95,7 @@ Checks 1 to 3 change nothing in the tree or on the issue. When step 1 had an iss
    gh issue comment N --body "Claimed by agent (run RUN_ID)."
    ```
    Use a random `RUN_ID` (e.g. `openssl rand -hex 4`). Then re-read the issue's comments. If another `Claimed by agent` comment from the last 15 minutes came before yours, another agent won the race. Post `Backing off: claimed by another run.`, switch back to your starting branch, delete your new local branch, and stop. Don't touch the labels; they belong to the winner.
-6. **Baseline.** Make the run's output file (see "Test and lint output"). In unattended mode, first look for a saved baseline at `${TMPDIR:-/tmp}/pixie-baseline-SHA.txt`, where `SHA` is `git rev-parse HEAD`. A scheduled job that tackles several issues in a row branches each one from the same commit, so the suite's result on it is already known. If the file exists and names the same test command you would run, use its result, skip the run, and say so in the PR. Otherwise start the full test suite once in the background, before changing anything, and go straight on to step 3 while it runs. Nothing in the repo may change until it has finished: step 3 writes only a temp file outside the repo, and step 4 says where to wait. When it's done, note the command, the pass count and any tests that already fail. In unattended mode, also write those three to the baseline file with the Write tool, and leave that file when the run ends. Step 4 hands the baseline to the skill doing the work, and step 5 checks for *new* failures against it.
+6. **Output file.** Make the run's output file (see "Test and lint output"). Don't run the full test suite here: it runs once, in step 5's final check.
 
 From here on, any stop goes through "When stopping". That includes the user interrupting the run: before ending, do the "When stopping" steps.
 
@@ -125,9 +125,7 @@ Pick the skill from the classifier's `route`:
 
 The route is a better signal than a `bug` or `enhancement` label. A bug whose fix is already known doesn't need diagnosing, only a regression test and the change. If the issue's labels and the route disagree, follow the route and mention it in the PR.
 
-Load the chosen skill with the Skill tool and follow it, using the issue as the spec. Commit as you go, following "Commits". Pass it the baseline from step 2 (command, pass count, failing tests). Nothing has changed since, so `tdd` can use it instead of running its own; `diagnose` hands it on to `tdd`.
-
-**Wait for the baseline** if it's still running. With `diagnose`, wait before loading it: its feedback loops run the code and could clash with the suite (a shared test database, ports). With `implement`, `tdd` can start now, because its Orient and Scope steps only read. Wait at its Baseline step, before any file in the repo changes.
+Load the chosen skill with the Skill tool and follow it, using the issue as the spec. Commit as you go, following "Commits".
 
 If the issue has a **Reproduction test** section (filed by `checkup` or `catch`), that test already failed on the code it was filed against. Pass it to the skill as the seed of the regression test, rather than having it write one from scratch.
 
@@ -139,7 +137,7 @@ If the issue turns out to be unclear or contradictory, or needs a design decisio
 
 ## 5. Review
 
-Run these in order, except that at `high` risk the security review runs alongside the code review (see 4). After any step that changes code, re-run the relevant set from `tdd`'s report before moving on, plus the tests for any file the step touched outside that set. The full suite runs only twice: the baseline in step 2 and the final check. Commit each step's changes before the next step.
+Run these in order, except that at `high` risk the security review runs alongside the code review (see 4). After any step that changes code, re-run the relevant set from `tdd`'s report before moving on, plus the tests for any file the step touched outside that set. The full suite runs only in the final check. Commit each step's changes before the next step.
 
 The work is already committed, so the working tree is clean. Point each review at the branch's changes, `origin/DEFAULT...HEAD`, not at uncommitted changes.
 
@@ -158,7 +156,7 @@ The work is already committed, so the working tree is clean. Point each review a
    - Follow the skill's own Launch, Doctor, Drive, Evidence and Cleanup sections, from this branch's checkout. If the skill says two instances can't run side by side and one you didn't start is already running, skip this step and say so in the PR. Never drive someone else's instance.
    - A journey that fails because of this change is a bug in the work. Fix it, add a regression test for it where a seam exists, re-run the tests, and drive it again. If the same journey also fails on `DEFAULT`, it isn't caused by this change: list it in the PR as already broken. A feature you can't reach goes in the PR with the prerequisite that blocked it (auth, OS, external state).
    - Run the skill's Cleanup when you're done, including after a failed drive. The evidence stays where the skill keeps it.
-6. **Final check.** Lint must pass. Then start the full test suite in the background, and write the PR body (see step 6) while it runs. The suite must show no failures beyond the baseline from step 2. If it shows new ones, fix them, re-run the suite, and update the body to match. List any baseline failures in the PR.
+6. **Final check.** Lint must pass. Then start the full test suite in the background, and write the PR body (see step 6) while it runs. The whole suite must pass. Fix every failure, whether or not this change caused it, then re-run the suite and update the body to match. Never skip, delete or weaken a test to get there. Commit a fix for a failure this change didn't cause on its own, and list it in the PR. If you can't get the suite green, follow "When stopping".
 
 ## 6. Open the PR
 
@@ -179,7 +177,7 @@ The PR title follows "Commits", e.g. `fix(#N): short summary`. The PR body shoul
 - tests added
 - review results: what lint fixed, what simplify changed, the code-review findings (fixed or not changed, with reasons), and the security review result for `high` risk
 - live check: the features and journeys driven and what each one showed, or why the step was skipped. Evidence files stay on the machine that ran them, so describe them and don't link them.
-- any test failures that were already on the default branch
+- any test failures fixed that this change didn't cause
 - anything a reviewer should look at closely
 
 End with a short report to the user: the PR link, the tier, and anything left for a human. CI hasn't been checked. Say that `/pixie:babysit` can bring the PR to green.
@@ -200,4 +198,3 @@ When the arguments include `unattended`, no human is there to answer:
 - An issue number is required. Without one, stop and say so.
 - Never ask questions. Wherever this skill says to ask, stop instead: the issue has `agent-working` (of any age), lacks `ready-for-agent`, is assigned to someone, or has an earlier branch or PR. These checks all come before the claim, so leave the issue's labels alone and don't comment. Say why in your final output.
 - After the claim, stop through "When stopping" as usual, which tells a human what's needed.
-- Reuse and save the baseline as step 2 describes, so later runs in the same job skip the suite on the same commit.

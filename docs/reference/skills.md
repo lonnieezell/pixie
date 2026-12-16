@@ -613,7 +613,7 @@ Takes one GitHub issue from `ready-for-agent` to an open pull request. It:
 4. Does the work, then runs lint, simplify, and code review. High-risk issues also get a security review. If the repo has a verification skill, it then drives the changed features in the running app.
 5. Opens the PR and swaps the label to `agent-pr`.
 
-**Arguments (optional):** an issue number, such as `/pixie:tackle 142`, and `unattended` for scheduled runs. With `unattended`, it needs a number and never asks: wherever it would ask, it stops before claiming the issue and says why. It also saves its baseline test result in the temp directory, under the commit it ran on, so later runs in the same job that start from that commit skip the baseline suite.
+**Arguments (optional):** an issue number, such as `/pixie:tackle 142`, and `unattended` for scheduled runs. With `unattended`, it needs a number and never asks: wherever it would ask, it stops before claiming the issue and says why.
 
 If the issue has a reproduction test from `checkup` or `catch`, it uses that test as the start of its regression test.
 
@@ -625,7 +625,7 @@ If the issue has a reproduction test from `checkup` or `catch`, it uses that tes
 - Commits and the PR title use conventional commits that reference the issue, such as `fix(#142): ...`.
 - The PR body links the issue with `Fixes #142` for a bug or `Closes #142` for a feature. If the issue has a `**Source:**` ticket line from `plan-task`, the body links that ticket with the same word, such as `Fixes ABC-123`.
 - It treats only comments from the issue author and repo members as part of the spec.
-- It requires no *new* test failures. Tests that already fail on the default branch are listed in the PR.
+- It runs the full test suite once, at the end, and the whole suite must pass. It fixes failures the change didn't cause too, and lists them in the PR.
 - It doesn't wait for CI. Run `babysit` afterwards to get the PR green.
 - If it gets stuck or you interrupt it, it comments on the issue and labels it `agent-blocked`.
 
