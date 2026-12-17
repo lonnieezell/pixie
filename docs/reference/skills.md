@@ -617,6 +617,12 @@ Takes one GitHub issue from `ready-for-agent` to an open pull request. It:
 
 If the issue has a reproduction test from `checkup` or `catch`, it uses that test as the start of its regression test.
 
+**The PR body** covers why, what changed, merge risk, before-and-after evidence, and what to look at closely. Ratings and review details go in a collapsed block at the end. The merge risk section has three lines:
+
+- **Door:** `two-way` if reverting the PR a week after release would fully undo it, `one-way` if it wouldn't. A one-way door also says what can't be undone, how to recover, and what to check before merging. When Claude isn't sure, it says `one-way`.
+- **Blast radius:** what could break, and for whom.
+- **Safe because:** the one fact the change's safety depends on, and what proved it, or `Unproven`.
+
 **Before it starts:** your working tree must be clean, and you need write access to the repo.
 
 **Limits:**

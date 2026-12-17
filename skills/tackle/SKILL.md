@@ -169,16 +169,43 @@ gh issue edit N --remove-label agent-working --add-label agent-pr
 ```
 Delete the body file and the run's output file. If the push or `gh pr create` fails, follow "When stopping".
 
-The PR title follows "Commits", e.g. `fix(#N): short summary`. The PR body should cover:
-- `Fixes #N` for a `bug`, `Closes #N` for a `feature`
-- the source ticket, if the issue body starts with a `**Source:**` line (as `plan-task` writes it) whose value isn't `no ticket`: add a line using the same keyword, e.g. `Fixes ABC-123`. Copy the value only if it's a single ID made of letters, digits, `-` or `_`; skip anything else.
-- what changed and why, in a few lines
-- tier, difficulty, risk and route, with the classifier's reason, and any tier bump or risk change
-- tests added
-- review results: what lint fixed, what simplify changed, the code-review findings (fixed or not changed, with reasons), and the security review result for `high` risk
-- live check: the features and journeys driven and what each one showed, or why the step was skipped. Evidence files stay on the machine that ran them, so describe them and don't link them.
-- any test failures fixed that this change didn't cause
-- anything a reviewer should look at closely
+The PR title follows "Commits", e.g. `fix(#N): short summary`.
+
+The PR body is a briefing a reviewer can read in a minute. Use this format, even if another PR-writing skill is available. Keep everything above the `<details>` block under 40 lines, and drop any section with nothing to say except **Merge risk**, which every PR gets.
+
+```markdown
+Fixes #N
+
+## Why
+
+## What changed
+
+## Merge risk
+
+**Door:** two-way | one-way. REASON
+**Blast radius:** WHAT COULD BREAK, AND FOR WHOM
+**Safe because:** FACT. Proven by PROOF | Unproven
+
+## Evidence
+
+## Look closely at
+
+<details>
+<summary>Agent run details</summary>
+
+</details>
+```
+
+- **Issue link.** `Fixes #N` for a `bug`, `Closes #N` for a `feature`. If the issue body starts with a `**Source:**` line (as `plan-task` writes it) whose value isn't `no ticket`, add a line using the same keyword, e.g. `Fixes ABC-123`. Copy the value only if it's a single ID made of letters, digits, `-` or `_`; skip anything else.
+- **Why.** The problem, why this approach, and any known shortcomings.
+- **What changed.** A few lines. Add a small diagram or diff sketch only where it's clearer than prose. Include any fixes for test failures this change didn't cause, since they're in the diff too.
+- **Merge risk.** Judge it from the final diff. It's separate from the classifier's risk, which only decides whether a security review runs: an auth change can be high risk and still easy to revert.
+  - *Door:* imagine reverting the PR a week after release. It's `two-way` if that fully undoes it, and `one-way` if it doesn't: data deleted, rewritten or saved in a new format, a published API others now depend on, messages or payments sent. If unsure, say `one-way`. For a one-way door, also say what can't be undone, how to recover (a fix going forward, a restored backup), and what to check before merging. If the part that can't be undone could ship later on its own, say so.
+  - *Blast radius:* look past the diff to what depends on it, such as callers, stored data, API consumers and other screens.
+  - *Safe because:* the one fact that, if wrong, makes this change unsafe. Cite the test or live check from this run that proves it. If none does, write `Unproven`.
+- **Evidence.** Before and after: the test that failed and how, then the same test passing. List other tests added in one line. Then the live check: the features and journeys driven and what each one showed, or why the step was skipped. Evidence files stay on the machine that ran them, so describe them and don't link them.
+- **Look closely at.** Files or decisions that need a human's eye, review findings you didn't fix, with reasons, and journeys that were already broken or couldn't be reached. Never leave these only in the run details.
+- **Agent run details.** Tier, difficulty, risk and route, with the classifier's reason, and any change to the tier or risk. Any mismatch between the route and the issue's labels. What lint fixed, what simplify changed or why it was skipped, the code-review findings you fixed, and the security review result for `high` risk.
 
 End with a short report to the user: the PR link, the tier, and anything left for a human. CI hasn't been checked. Say that `/pixie:babysit` can bring the PR to green.
 
