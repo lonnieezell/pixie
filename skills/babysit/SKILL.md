@@ -44,6 +44,8 @@ Never, under any circumstances:
 
 First check for a clean working tree with `git status --porcelain`. If it prints anything, stop and say so. Never stash or discard someone's work. Record the current branch (`git branch --show-current`) so you can return to it at the end.
 
+Read `review.bots` from `docs/agents/pixie.json`, if the file has it: the logins of review bots expected on every PR (see `/pixie:setup`). A missing file or key means none.
+
 Get your own login. Thread filters below need it as `ME_LOGIN`:
 
 ```bash
@@ -78,6 +80,8 @@ gh pr checkout N
 If `mergeable` or `mergeStateStatus` is `UNKNOWN`, GitHub hasn't computed it yet. Query again every 10 seconds, up to 6 times, before going on. If it's still `UNKNOWN`, note it and treat the PR as not conflicting.
 
 If `reviewDecision == CHANGES_REQUESTED`, park the PR as **Waiting on human** now. Don't collect lists or push.
+
+**Not finished yet:** if required checks on the current head are still pending, or a bot in `review.bots` hasn't reviewed the current head, start step 3's waits for the current head first, then assess again. This happens when a PR was just opened or pushed, such as when `tackle` hands one over. Wait like this once per PR, not before every round.
 
 Collect these lists before changing anything:
 
@@ -160,7 +164,7 @@ gh pr checks N --repo OWNER/REPO --watch --required
 
 If `gh pr checks --required` says there are no required checks, watch all checks instead (drop `--required`). Don't use `--fail-fast`: it exits while other runs are still going, and `ci-log-triage` can't read the logs of a run that hasn't finished.
 
-**Review bots.** Only start this wait if a bot has reviewed this PR before (step 1). Otherwise there's nothing to wait for. Use the new head SHA (up to 15 minutes):
+**Review bots.** Only start this wait if a bot has reviewed this PR before (step 1), or `review.bots` names one. Otherwise there's nothing to wait for. Use the new head SHA (up to 15 minutes):
 
 ```bash
 for i in $(seq 15); do

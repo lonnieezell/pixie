@@ -2,11 +2,12 @@
 
 Use `/pixie:setup` when a repo already has its own workflow labels, or when you want to check that Pixie's tools are ready before you start. Setup is optional. Without it, every skill uses the default labels and works as usual.
 
-Setup does four things:
+Setup does five things:
 
 - Checks that `gh` is signed in and `km` is on your PATH.
 - Maps Pixie's five workflow labels to the names your repo uses, and saves the map in `docs/agents/pixie-labels.md`.
 - Creates any of those labels the repo doesn't have yet.
+- Records which review bots to expect, and whether `tackle` should hand its PRs to `babysit`, in `docs/agents/pixie.json`.
 - Offers to run `km init` and to make a verification skill, if the repo has neither.
 
 ## Before you start
@@ -33,13 +34,15 @@ Setup does four things:
 
 5. Claude writes the file and creates any labels the repo lacks, with a color and a description. It never changes labels you already have.
 
-6. If you don't have a `.kimun.toml`, Claude offers to run `km init`. If you don't have a `verify-*` skill, it offers to run `/pixie:create-verifier`. Say yes or no to each one. If the repo has a UI and no design inventory, Claude also mentions `/pixie:design-setup`. It doesn't run it.
+6. Claude lists the review bots, such as CodeRabbit, that reviewed your recent PRs, and asks which ones to expect on every PR. Then it asks whether `tackle` should run `babysit` on each PR it opens. If a bot reviews your PRs, the recommended answer to both is yes. With them on, `babysit` waits for the bots' review even on a brand-new PR, and `tackle` ends with the PR mergeable or with a list of what's left. Claude saves both answers under `review` in `docs/agents/pixie.json`.
 
-7. Commit the new file, so everyone's agents use the same labels:
+7. If you don't have a `.kimun.toml`, Claude offers to run `km init`. If you don't have a `verify-*` skill, it offers to run `/pixie:create-verifier`. Say yes or no to each one. If the repo has a UI and no design inventory, Claude also mentions `/pixie:design-setup`. It doesn't run it.
+
+8. Commit the new files, so everyone's agents use the same settings:
 
    ```bash
-   git add docs/agents/pixie-labels.md
-   git commit -m "chore: add Pixie label map"
+   git add docs/agents/pixie-labels.md docs/agents/pixie.json
+   git commit -m "chore: add Pixie settings"
    ```
 
    Commit `.kimun.toml` too, if setup created it.
@@ -73,7 +76,7 @@ Changing the map doesn't rename anything in GitHub. The old label stays in the r
 
 ## Undo setup
 
-Delete `docs/agents/pixie-labels.md`. The skills go back to the default labels. Setup never deletes labels, so remove any you don't want in GitHub.
+Delete `docs/agents/pixie-labels.md`. The skills go back to the default labels. To turn off the review settings, remove the `review` key from `docs/agents/pixie.json`. Setup never deletes labels, so remove any you don't want in GitHub.
 
 ## Related
 

@@ -104,7 +104,7 @@ Pushes and PRs:
 | `docs/design/critiques/<date>-<slug>.md` and a screenshot folder beside it | `design-critique` | The report, yes. The screenshots too, unless you said yes to gitignoring them. Then `docs/design/critiques/*/` is in `.gitignore`. |
 | `docs/design/decisions/<date>-<slug>.md` and a screenshot folder beside it | `design` | The record, yes. The screenshots too, unless you said yes to gitignoring them. Then `docs/design/decisions/*/` is in `.gitignore`. |
 | `docs/agents/checkup.json` | You | Yes. Settings for `checkup` and `catch`. |
-| `docs/agents/pixie.json` | You, or `scribe` for its `userDocs` key | Yes. Turns live checks off per skill (see [Live checks](live-checks.md)) and holds `scribe`'s settings. |
+| `docs/agents/pixie.json` | You, `setup` for its `review` key, or `scribe` for its `userDocs` key | Yes. Turns live checks off per skill (see [Live checks](live-checks.md)), sets which review bots to expect and whether `tackle` hands its PRs to `babysit` (see [setup](skills.md#setup)), and holds `scribe`'s settings. |
 | `docs/agents/checkup-baseline.json` | `checkup`, through the baseline PR | Yes, once you merge the PR |
 | `ai/checkup/DATE-HHMM/`, `ai/catch/DATE-HHMM/` | `checkup`, `catch` | No. They add `ai/` to `.git/info/exclude`. |
 | `ai/vet/pr-<number>-<date>-<time>/` | `vet` | No. It adds `ai/` to `.git/info/exclude`. |

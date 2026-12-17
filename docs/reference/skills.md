@@ -65,7 +65,8 @@ Works through **your own** open pull requests in a repo one at a time, oldest fi
 - It never resolves or argues with a human reviewer's comment. It also leaves alone any bot thread a human has commented in.
 - It skips drafts.
 - It handles at most two rounds of bot review per PR. Later bot comments go in the report.
-- It only waits for bot reviews on PRs that bots have reviewed before. It skips the second round if the first round pushed nothing.
+- It waits for bot reviews only on PRs that a bot has reviewed before, or when `review.bots` in `docs/agents/pixie.json` names the bots to expect. It skips the second round if the first round pushed nothing.
+- On a PR whose checks are still running, or that an expected bot hasn't reviewed yet, it waits for them before it starts.
 - It stops and reports when a PR needs a human decision. Examples: a human asked for changes, or the fix would change behavior.
 - It's safe to run again. It doesn't reply twice to a thread it already answered.
 
@@ -590,9 +591,15 @@ Sets up the current repo for Pixie. It's optional: without it, every skill uses 
 2. Asks whether to keep the default labels. If you say no, it asks for a label for each of the five roles. It points out existing labels that look like a match.
 3. Shows you the draft of `docs/agents/pixie-labels.md`, then writes it.
 4. Creates any chosen label the repo lacks, with a color and a description.
-5. Offers to run `km init` if there's no `.kimun.toml`, and `/pixie:create-verifier` if there's no `verify-*` skill. If the repo has a UI and no design inventory, it mentions `/pixie:design-setup`.
+5. Looks for review bots, such as CodeRabbit, on recent PRs, and asks which ones to expect on every PR. Then it asks whether `tackle` should hand each PR it opens to `babysit`. It saves both answers under `review` in `docs/agents/pixie.json`.
+6. Offers to run `km init` if there's no `.kimun.toml`, and `/pixie:create-verifier` if there's no `verify-*` skill. If the repo has a UI and no design inventory, it mentions `/pixie:design-setup`.
 
-**Output:** `docs/agents/pixie-labels.md`. Commit it. `tackle`, `plan-task`, `poke` and `prune-tests` read it. When it's missing, they use the default labels.
+**Output:** `docs/agents/pixie-labels.md` and the `review` key in `docs/agents/pixie.json`. Commit both. `tackle`, `plan-task`, `poke` and `prune-tests` read the labels file. When it's missing, they use the default labels. `babysit` and `tackle` read the `review` settings:
+
+| Key | Default | Meaning |
+|---|---|---|
+| `review.bots` | `[]` | Logins of review bots to expect on every PR, such as `coderabbitai`. `babysit` waits for their review even on a PR they haven't reviewed yet. |
+| `review.babysitAfterTackle` | `false` | `tackle` runs `babysit` on each PR it opens, in a fresh context, and reports where the PR ended up. |
 
 **Limits:**
 
@@ -611,7 +618,7 @@ Takes one GitHub issue from `ready-for-agent` to an open pull request. It:
 2. Creates an `agent/<number>-<slug>` branch from the remote default branch, then claims the issue with the `agent-working` label.
 3. Rates the issue's difficulty and risk, and picks a route: `diagnose` for a bug with an unknown cause, `implement` (through `tdd`) for everything else.
 4. Does the work, then runs lint, simplify, and code review. Two of simplify's four review agents (simplification and efficiency) run on Sonnet to save usage, and your session's model decides which suggestions to apply. The reuse agent counts existing copies of repeated code. A third copy gets extracted in its own commit, or listed in the PR if the cleanup reaches well beyond the issue. High-risk issues also get a security review. If the repo has a verification skill, it then drives the changed features in the running app.
-5. Opens the PR and swaps the label to `agent-pr`.
+5. Opens the PR and swaps the label to `agent-pr`. If `review.babysitAfterTackle` is on (see [setup](#setup)), it then runs `babysit` on the PR in a fresh context and reports where the PR ended up.
 
 **Arguments (optional):** an issue number, such as `/pixie:tackle 142`, and `unattended` for scheduled runs. With `unattended`, it needs a number and never asks: wherever it would ask, it stops before claiming the issue and says why.
 

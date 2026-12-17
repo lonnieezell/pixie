@@ -14,7 +14,7 @@ Take one GitHub issue all the way from `ready-for-agent` to an open pull request
 3. Classify it
 4. Do the work (bug fix or TDD)
 5. Review (lint → simplify → code review → security review for high risk → live check)
-6. Open the PR
+6. Open the PR, then hand it to `babysit` if the repo is set up for that
 
 Work on one issue per run. Don't merge, approve or close anything. The PR is handed to a human.
 
@@ -210,7 +210,9 @@ Fixes #N
 - **Look closely at.** Files or decisions that need a human's eye, review findings you didn't fix, with reasons, repeated code you left in place, with every copy's path, and journeys that were already broken or couldn't be reached. Never leave these only in the run details.
 - **Agent run details.** Tier, difficulty, risk and route, with the classifier's reason, and any change to the tier or risk. Any mismatch between the route and the issue's labels. What lint fixed, what simplify changed or why it was skipped, with the model each agent ran on and how many of its suggestions you applied (e.g. `efficiency: Sonnet, 1 of 3 applied`), the code-review findings you fixed, and the security review result for `high` risk.
 
-End with a short report to the user: the PR link, the tier, and anything left for a human. CI hasn't been checked. Say that `/pixie:babysit` can bring the PR to green.
+**Babysit.** If `docs/agents/pixie.json` sets `review.babysitAfterTackle` to `true` (see `/pixie:setup`), hand the PR to `babysit` once it's open and labeled. Run it in a fresh context, so it doesn't re-read this whole run on every step: use the Agent tool (`general-purpose`) in the foreground, without `isolation`, with a prompt telling it to load the `pixie:babysit` skill with the arguments `OWNER/REPO PR_NUMBER 1` and follow it, then return the skill's report. Don't touch the branch while it runs. The PR is already open, so whatever `babysit` reports doesn't send this run through "When stopping".
+
+End with a short report to the user: the PR link, the tier, and anything left for a human. If `babysit` ran, add its final state for the PR and anything it left open. Otherwise say CI hasn't been checked, and that `/pixie:babysit` can bring the PR to green.
 
 ## When stopping
 
