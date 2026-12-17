@@ -610,7 +610,7 @@ Takes one GitHub issue from `ready-for-agent` to an open pull request. It:
 1. Picks the issue. With no number, it offers the oldest ready issues. If an earlier branch or PR exists for the issue, it asks whether to continue from it.
 2. Creates an `agent/<number>-<slug>` branch from the remote default branch, then claims the issue with the `agent-working` label.
 3. Rates the issue's difficulty and risk, and picks a route: `diagnose` for a bug with an unknown cause, `implement` (through `tdd`) for everything else.
-4. Does the work, then runs lint, simplify, and code review. Simplify's review agents run on Sonnet to save usage, and your session's model decides which suggestions to apply. High-risk issues also get a security review. If the repo has a verification skill, it then drives the changed features in the running app.
+4. Does the work, then runs lint, simplify, and code review. Two of simplify's four review agents (simplification and efficiency) run on Sonnet to save usage, and your session's model decides which suggestions to apply. The reuse agent counts existing copies of repeated code. A third copy gets extracted in its own commit, or listed in the PR if the cleanup reaches well beyond the issue. High-risk issues also get a security review. If the repo has a verification skill, it then drives the changed features in the running app.
 5. Opens the PR and swaps the label to `agent-pr`.
 
 **Arguments (optional):** an issue number, such as `/pixie:tackle 142`, and `unattended` for scheduled runs. With `unattended`, it needs a number and never asks: wherever it would ask, it stops before claiming the issue and says why.
@@ -647,6 +647,8 @@ Builds a change test-first in small slices. For each slice, it predicts how the 
 - A bug fix's regression test is named after the issue and the behavior, such as `issue_142_rejects_checkout_when_cart_is_empty`.
 - It commits only the files each slice changed, so your other uncommitted work stays out. Secrets in failure output are redacted before they go into commit messages.
 - Run directly on the default branch, it asks before the first commit.
+
+**Where it puts code:** before coding, it looks for a class or helper that already owns the job, then says what it extends or why the code is new. If the change would add a third copy of the same logic, it extracts a shared version first, in a separate commit. If that reaches well beyond the task, it lists the copies as a follow-up instead.
 
 When a test isn't practical, it falls back to another check that fails before the fix and passes after. If the repo has a verification skill, it uses that to drive the app for the check.
 

@@ -61,6 +61,10 @@ Write down:
 - **Test list:** test *names only*, in the order you expect to build them. Names describe behavior ("rejects checkout when cart is empty"), not mechanism ("calls validator").
   - **Bug mode with an issue number:** the regression test's name starts with the issue, then the behavior, in the project's naming style: `testIssue142RejectsCheckoutWhenCartIsEmpty`, `issue_142_rejects_checkout_when_cart_is_empty`, or `"#142: rejects checkout when cart is empty"`. With no issue number, use the behavior alone.
   - **Extending an existing test:** say so on the list ("add case to `CartTotalTest::totals` data provider").
+- **Home:** where the new code belongs. Before choosing, search for code that already does the job or owns that kind of work: a manager, service or action class, a hook, a shared helper. Search by what the code does, not only by the name you'd give it, and read how the nearest similar feature does it. Then write one line per piece of new logic: "extends `X`", or "new, because `Y`". Never go around a class that owns the job, such as calling an API directly when a manager wraps it.
+- **Third copy:** if the change would add a third copy of the same rule or steps, extract it instead of copying it. "The rest of the codebase copies it too" is a reason to extract, not a reason to copy again. Code that only looks alike but would change for different reasons isn't a copy.
+  - Do it before the first slice, on a green relevant set that includes tests for the existing copies. Move the existing copies over, re-run the set, and make it a separate refactor commit (unless the caller owns commits), so a reviewer can read it apart from the behavior change.
+  - If it would reach well beyond the task (copies in unrelated areas, more than about five places to change, or copies with no tests), don't extract. List every copy's path under follow-ups in the report.
 
 Confirm with the user when a seam introduces or changes a public interface, or the list has more than about five items. In bug mode, or when invoked by another skill, state the choice and continue.
 
@@ -74,9 +78,9 @@ The list is a plan, not a contract. Add, drop, or reorder items as each slice te
    - **Matches:** the red is trustworthy. Save the output for the report.
    - **Passes:** the behavior already exists or the test does not reach it. Fix the test so it reaches the behavior. In feature mode, drop the slice if the behavior really exists. In bug mode, never drop the regression slice: if no seam you can test reproduces the bug, use the fallback in section 5 (from `diagnose`, its loop command), or stop and report "not reproduced at this seam".
    - **Fails differently** (compile error, setup error, wrong assertion): fix the *test* until it fails for the predicted reason. Do not touch production code yet. A missing function or class is an acceptable red only in feature mode, and only once: stub it so the next run fails on the assertion.
-4. **Make it green with the minimum.** Change only enough production code to pass this test. No speculative parameters, no handling of cases a later test will cover.
+4. **Make it green with the minimum.** Change only enough production code to pass this test. No speculative parameters, no handling of cases a later test will cover. Minimum means the least new code, so call or extend the home from section 3 rather than writing a local version of it.
 5. **Run the test, then the relevant set.** Both green, or back to step 4. If a relevant test broke, you changed a contract. If the task asks for exactly that change in behavior, update the old test in this slice and list it in the report. Otherwise fix the code, or stop and report if the change seems needed but the task didn't ask for it.
-6. **Tidy on green (optional).** Restructure only code touched in this slice (names, duplication you just introduced, extracting a helper), then rerun the relevant set. Anything larger becomes a follow-up note in the report, not part of this loop.
+6. **Tidy on green (optional).** Restructure only code touched in this slice (names, duplication you just introduced, extracting a helper), then rerun the relevant set. If this slice turned out to add a third copy, apply the third-copy rule from section 3 now, in its own commit after this slice's. Anything larger becomes a follow-up note in the report, not part of this loop.
 7. **Commit** (unless the caller owns commits): the test and the fix together in one commit, made only once the tests pass. Never commit a failing test on its own.
    - **Stage by path.** `git add` only the files this slice changed. Never `git add -A`, `git add .` or `git commit -a`, which would sweep in someone's unrelated work.
    - **Message.** Use the caller's commit format. If there's none, follow the repo's own convention (check `git log`). Write the message to a temp file outside the repo with the Write tool, commit with `git commit -F FILE`, then delete the file. Never pass the message through a heredoc or `-F -`: in some sandboxed shells it silently creates no commit.
@@ -118,8 +122,9 @@ Report evidence, not outcomes. Whether it goes to the user or to the calling ski
 - **Mode** and the **relevant set** commands, with anything dropped by the time-box.
 - **Baseline:** pass count, plus any pre-existing failures that were excluded.
 - **For each slice:** the test name (and whether it extended an existing test), the predicted failure, the actual red output (trimmed to the assertion), and the green run.
+- **Home:** what the new code extends, or why it's new, and anything extracted under the third-copy rule.
 - **Changed tests:** any existing test or snapshot updated because the behavior changed, and why.
 - **Requirements without a test** (feature mode), from the done check.
 - **Skipped tests:** what was skipped, why, and the fallback check with its before/after output.
 - **Final relevant-set run** and whether the full suite was run (usually not; CI covers it).
-- **Follow-ups:** sibling cases, tidy-ups deferred, assumptions made instead of asking.
+- **Follow-ups:** sibling cases, tidy-ups deferred, repeated code left in place (with every copy's path), assumptions made instead of asking.
