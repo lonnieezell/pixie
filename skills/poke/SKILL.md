@@ -54,7 +54,7 @@ Run Pass C yourself in the main conversation while A and B work. Step 2 already 
 Look for: logic errors; state that can desync (optimistic updates without rollback, stale closures, derived state duplicated in two places); race conditions (rapid repeat actions, out-of-order async responses, unmounted-component updates); unhandled errors and swallowed promise rejections; missing loading/error/empty states; edge-case data (empty, one item, thousands of items, very deep nesting, very long names, unicode/emoji, names with `/`, `.`, leading spaces, duplicates); persistence bugs (what survives reload/restart, what shouldn't); backend boundary issues (unvalidated input, path handling, errors not surfaced to UI); performance traps (re-rendering whole lists, no virtualization for large data); accessibility basics (focus management, roles, labels).
 
 ### Pass B — Expectation gaps
-Check the implementation against every item on the expectation checklist. Done when every item is marked **pass**, **fail**, or **not checked** (with the reason). Each fail is a finding.
+Check the implementation against every item on the expectation checklist. Done when every item is marked **pass**, **fail**, or **not checked** (with the reason). A fail is a finding only when you can name the step in one of this section's primary tasks where a user would try it and be stopped or misled. Report every other fail as a missing feature, or drop it if users of this app wouldn't look for it. Matching the reference app is not the goal.
 
 ### Pass C — Live interaction (main conversation; only if Step 2 found a live option)
 Operate the section like a curious real user and like an impatient one:
@@ -78,6 +78,12 @@ Work in a test fixture or workspace; ask the user for one if none exists, so rea
   - **S4** polish
 
   Within a severity, list findings in the most-used flows first.
+- Have every S1 and S2 finding checked by `pixie:audit-verifier`, which tries to refute it. Start one per finding in the background, up to 10 at a time. Give it the finding as a JSON object in the format of `${CLAUDE_SKILL_DIR}/../checkup/references/finding-schema.md`, plus that file's absolute path, and nothing about how the finding was found. Use `dimension` `bug`, or `performance` for a performance trap. Set `evidence_rung` to 5 if reproduced live, 3 if you walked the code path, and 2 otherwise. Then act on its verdict:
+  - **confirmed**: keep the finding.
+  - **refuted**: drop it. If it was reproduced live, keep it instead and add the verifier's reason to Evidence, since the cause it names may be wrong.
+  - **needs-human**: move it to Unconfirmed leads with the verifier's reason. If it was reproduced live, keep it and add the reason.
+
+  The verifier's severity uses a different scale, so keep poke's S rank. If a reply isn't valid JSON, run that verifier once more, then treat it as needs-human. If subagents aren't available, skip this check and say in the summary that S1/S2 findings weren't verified.
 - Stop every process this run started. Leave the user's own processes running.
 
 ## Report
@@ -98,7 +104,7 @@ Suggested fix: handle Escape in onKeyDown, set a cancel flag checked in onBlur.
 ```
 
 End with:
-- **Unconfirmed leads** — suspected findings, one line each: where, what might happen, and what would confirm it.
+- **Unconfirmed leads** — suspected findings and those the verifier marked needs-human, one line each: where, what might happen, and what would confirm it.
 - **Missing features users will look for** — gaps that are features rather than bugs.
 - **Not checked** — anything the chosen driving method couldn't reach, plus checklist items marked not checked.
 

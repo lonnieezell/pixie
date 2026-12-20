@@ -462,7 +462,7 @@ Pokes at **one** section of an app the way a curious, impatient user would, and 
 1. Finds the section's code and the kinds of components it uses. Then it picks reference apps that set user expectations for each one, and builds a checklist of what users will try.
 2. Picks the best way to drive the running app: the project's own verification skill (such as one made by `create-verifier`), an app automation MCP server, browser automation against the dev server, computer use, or code only. With a verification skill, it drives every entry point the feature map lists for the section.
 3. Runs three passes. Two read-only subagents check code correctness and expectation gaps in the background. Meanwhile, Claude uses the live app in your conversation.
-4. Merges the findings and checks each one. Findings it can't confirm go to a separate list of unconfirmed leads. It ranks the confirmed ones from S1 (data loss, crash, or blocked task) to S4 (polish). Then it stops any dev server or app it started.
+4. Merges the findings and checks each one. Findings it can't confirm go to a separate list of unconfirmed leads. It ranks the confirmed ones from S1 (data loss, crash, or blocked task) to S4 (polish). A gap from a reference app counts only if users hit it in one of the section's main tasks. Then `pixie:audit-verifier` tries to refute each S1 and S2 finding. Poke drops the ones it disproves, unless they were seen in the live app. Then it stops any dev server or app it started.
 
 **Limits:**
 
