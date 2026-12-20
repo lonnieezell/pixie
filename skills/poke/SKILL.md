@@ -11,6 +11,8 @@ Poke at ONE section of an application (a feature, screen, or component cluster) 
 2. **Expectation gaps** — places where the UI is missing behavior, or behaves differently from what users of that *kind* of component naturally expect
 3. **Live behavior problems** — found by actually operating the running app
 
+Zero findings is a valid result. A section in good shape gets a report that says so. Never add, stretch, or upgrade a finding to fill a slot or a severity.
+
 Stack-agnostic. Works on any web, desktop-webview (Tauri, Electron), or native app; the depth of the live pass depends on what automation is available.
 
 ## Inputs
@@ -44,7 +46,7 @@ Track every process this run starts (dev server, app instance). Step 4 stops the
 
 ## Step 3 — Run the passes
 
-Start Passes A and B as background `general-purpose` subagents, which read whole code paths. Give each one the scope note, its own pass section below, and the finding format from **Report**. Tell each one it is read-only: it reports findings in that format and leaves every file unchanged. If subagents aren't available, run A and B yourself after C.
+Start Passes A and B as background `general-purpose` subagents, which read whole code paths. Give each one the scope note, its own pass section below, and the finding format from **Report**. Tell each one it is read-only: it reports findings in that format and leaves every file unchanged. Tell each one to report only what it can trace to a real code path or user action, citing `file:line`, and that an empty list is a fine answer. If subagents aren't available, run A and B yourself after C.
 
 Run Pass C yourself in the main conversation while A and B work. Step 2 already set up the app here, and Pass C may need to ask the user for a test workspace.
 
@@ -52,7 +54,7 @@ Run Pass C yourself in the main conversation while A and B work. Step 2 already 
 Look for: logic errors; state that can desync (optimistic updates without rollback, stale closures, derived state duplicated in two places); race conditions (rapid repeat actions, out-of-order async responses, unmounted-component updates); unhandled errors and swallowed promise rejections; missing loading/error/empty states; edge-case data (empty, one item, thousands of items, very deep nesting, very long names, unicode/emoji, names with `/`, `.`, leading spaces, duplicates); persistence bugs (what survives reload/restart, what shouldn't); backend boundary issues (unvalidated input, path handling, errors not surfaced to UI); performance traps (re-rendering whole lists, no virtualization for large data); accessibility basics (focus management, roles, labels).
 
 ### Pass B — Expectation gaps
-Check the implementation against every item on the expectation checklist. Done when every item is marked **pass**, **fail**, or **not checked** (with the reason). Each fail is a finding.
+Check the implementation against every item on the expectation checklist. Done when every item is marked **pass**, **fail**, or **not checked** (with the reason). A fail is a finding only when you can name the step in one of this section's primary tasks where a user would try it and be stopped or misled. Report every other fail as a missing feature, or drop it if users of this app wouldn't look for it. Matching the reference app is not the goal.
 
 ### Pass C — Live interaction (main conversation; only if Step 2 found a live option)
 Operate the section like a curious real user and like an impatient one:
@@ -68,22 +70,29 @@ Work in a test fixture or workspace; ask the user for one if none exists, so rea
 
 - Deduplicate across passes (a Pass B gap confirmed in Pass C becomes one finding, marked confirmed).
 - Verify each remaining finding against the code or by reproducing it. Mark it **confirmed** (seen in code path or live) or **suspected** (plausible, not reproduced). Drop anything that is only taste with no user-impact argument.
-- Rank by severity:
+- Move suspected findings to **Unconfirmed leads** in the report. They get no severity, aren't counted, and aren't offered as issues.
+- Rank the confirmed findings by severity:
   - **S1** data loss, crash, or blocked core task
   - **S2** wrong behavior or broken expectation in a common flow
   - **S3** missing expected affordance, friction, inconsistency
   - **S4** polish
 
   Within a severity, list findings in the most-used flows first.
+- Have every S1 and S2 finding checked by `pixie:audit-verifier`, which tries to refute it. Start one per finding in the background, up to 10 at a time. Give it the finding as a JSON object in the format of `${CLAUDE_SKILL_DIR}/../checkup/references/finding-schema.md`, plus that file's absolute path, and nothing about how the finding was found. Use `dimension` `bug`, or `performance` for a performance trap. Set `evidence_rung` to 5 if reproduced live, 3 if you walked the code path, and 2 otherwise. Then act on its verdict:
+  - **confirmed**: keep the finding.
+  - **refuted**: drop it. If it was reproduced live, keep it instead and add the verifier's reason to Evidence, since the cause it names may be wrong.
+  - **needs-human**: move it to Unconfirmed leads with the verifier's reason. If it was reproduced live, keep it and add the reason.
+
+  The verifier's severity uses a different scale, so keep poke's S rank. If a reply isn't valid JSON, run that verifier once more, then treat it as needs-human. If subagents aren't available, skip this check and say in the summary that S1/S2 findings weren't verified.
 - Stop every process this run started. Leave the user's own processes running.
 
 ## Report
 
 Write the report to `ai/poke/<YYYY-MM-DD>-<section-slug>.md` in the project root. Save screenshots in `ai/poke/<YYYY-MM-DD>-<section-slug>/` and link them from findings by relative path. If `.gitignore` doesn't already ignore `ai/`, add an `ai/` line to it.
 
-Start the report with a 3–5 line summary: what was reviewed, how it was driven (verification skill / MCP / browser / computer use / code-only), counts by severity, and the top 3 things to fix.
+Start the report with a verdict: **solid**, **solid with small gaps**, or **needs work**, and one sentence on why. Then a 3–5 line summary: what was reviewed, how it was driven (verification skill / MCP / browser / computer use / code-only), counts of confirmed findings by severity, and up to 3 things to fix. If nothing is urgent, say "nothing urgent" instead of listing lesser items.
 
-Then one entry per finding, grouped by severity:
+Then one entry per confirmed finding, grouped by severity:
 
 ```
 ### [S2][confirmed] Rename commits on Esc instead of cancelling
@@ -95,6 +104,7 @@ Suggested fix: handle Escape in onKeyDown, set a cancel flag checked in onBlur.
 ```
 
 End with:
+- **Unconfirmed leads** — suspected findings and those the verifier marked needs-human, one line each: where, what might happen, and what would confirm it.
 - **Missing features users will look for** — gaps that are features rather than bugs.
 - **Not checked** — anything the chosen driving method couldn't reach, plus checklist items marked not checked.
 
