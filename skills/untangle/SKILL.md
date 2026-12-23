@@ -7,7 +7,7 @@ allowed-tools: Bash(km --version), Bash(km score:*), Bash(km hotspots:*), Bash(k
 
 A wrapper around the `code-health` skill. That skill owns the km commands, the thresholds, the guided refactor loop (its mode 4) and the per-language refactoring playbook. This skill decides **what** to refactor and **how long to keep going**, then drives that loop.
 
-**First step, always:** load the `code-health` skill with the Skill tool and follow its km usage, exclusion flags, guided loop and playbook. Don't restate or reinvent them here. If the repo has a `.kimun.toml`, its thresholds win over the defaults.
+**First step, always:** load the `code-health` skill with the Skill tool and follow its km usage, exclusion flags, guided loop and playbook. If the repo has a `.kimun.toml`, its thresholds win over the defaults.
 
 ## Pick the mode from the arguments
 
@@ -19,7 +19,7 @@ A wrapper around the `code-health` skill. That skill owns the km commands, the t
 1. Confirm `km` runs (`km --version`). If it's missing, stop and say so, as the `code-health` skill describes.
 2. Require a clean working tree (`git status --porcelain`). If there are uncommitted changes, stop and ask. Never stash or discard someone's work.
 3. If on the default branch, create `untangle/<short-slug>` and work there.
-4. Find the project's test, lint and type-check commands (composer/package.json scripts, `cargo test`, phpunit, vitest, etc.) and run them once to get a baseline. Pre-existing failures are noted and left alone, but they must not get worse.
+4. Run the project's test, lint and type-check commands once to get a baseline. Pre-existing failures are noted and left alone, but they must not get worse.
 
 ## Auto mode — choose without asking
 
@@ -28,9 +28,9 @@ A wrapper around the `code-health` skill. That skill owns the km commands, the t
     km hotspots . --exclude-dir vendor --exclude-dir node_modules --exclude-dir target --exclude-dir dist --exclude-dir build --exclude-dir .next --exclude-dir writable --exclude-dir storage --top 10 --format json
     km score . --exclude-dir vendor --exclude-dir node_modules --exclude-dir target --exclude-dir dist --exclude-dir build --exclude-dir .next --exclude-dir writable --exclude-dir storage --format json --bottom 15
    ```
-2. Drop files that aren't worth or safe to refactor: generated code, migrations, vendored or third-party code, lockfiles, fixtures, test files themselves, and files with no realistic way to test (e.g. glue that only runs in production).
+2. Drop files that aren't worth or safe to refactor: generated or third-party code, migrations, fixtures, test files themselves, and files with no realistic way to test (e.g. glue that only runs in production).
 3. Rank what's left. Hotspot score (complexity × change frequency) comes first, because that's where cleanup pays back. Break ties by the lowest health score, then prefer files that already have tests.
-4. Pick **one file**. Don't ask the user to confirm. 
+4. Pick **one file**.
 5. State the pick in one or two sentences: the file, its hotspot rank, the worst functions with their numbers, and why it beat the runner-up.
 6. Run the targeted-mode loop below with that file as the scope.
 
@@ -38,7 +38,7 @@ A wrapper around the `code-health` skill. That skill owns the km commands, the t
 
 ### 1. Resolve the target to a file set
 
-Turn the description into concrete files. Grep for the names, follow imports and the component tree, check routes and DI wiring. "The sidebar code" might be a component, its hooks, styles-in-JS, store slice and helpers. Include the code that makes up the feature; leave out shared code it merely calls (note those as out of scope). State the file list in a line before starting. Ask only if the description could plausibly mean two unrelated areas.
+Turn the description into concrete files. "The sidebar code" might be a component, its hooks, store slice and helpers. Include the code that makes up the feature; leave out shared code it merely calls (note those as out of scope). State the file list in a line before starting. Ask only if the description could plausibly mean two unrelated areas.
 
 ### 2. Measure the whole scope
 
@@ -52,12 +52,7 @@ Also note file sizes against the limit. Build a **worklist** of every finding: e
 
 ### 3. Work the list
 
-For each worklist item, run the `code-health` guided loop:
-
-- make sure tests cover the behaviour (write characterisation tests first if they don't)
-- refactor in small steps, one smell at a time, using the playbook for that language
-- run tests, lint and types after each step
-- **commit after each green step** (`untangle: <what changed> in <file>`) so any step can be reverted on its own
+For each worklist item, run the `code-health` guided loop, including its characterisation tests. After each step, run tests, lint and types, and **commit each green step** (`untangle: <what changed> in <file>`) so any step can be reverted on its own.
 
 After each item, re-measure the **whole scope**, not just the file you touched. Extractions can push complexity into new functions or create new duplicates. Rebuild the worklist from the fresh numbers.
 

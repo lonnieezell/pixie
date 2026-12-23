@@ -71,8 +71,6 @@ Never write user docs into a developer-facing folder. Never move, rename or dele
 
 ## Step 2: Gather inputs
 
-Read the code, don't guess.
-
 1. Build the inventory for the whole app, since pages link across features:
 
    ```bash
@@ -82,23 +80,19 @@ Read the code, don't guess.
    If `.gitignore` doesn't already ignore `ai/`, add an `ai/` line. On a large app the inventory runs to thousands of strings: search it with `grep`, don't read it whole.
 
 2. Read the views and logic for the scope (for a large app, one area at a time, as you plan or write it). The extractor is a regex pass that misses labels built at runtime. Add confirmed labels to the inventory's `extra` list, including labels the operating system supplies (**Save** in a macOS save panel). When a page or report uses an OS label, say once that the system supplies it.
-3. Collect the rest of section 3 of the audit checklist: entry points, user roles, platforms and app version, hardware and accounts, destructive actions and how each is recovered, error messages with exact text, existing docs and changelog.
+3. Collect the inputs in section 3 of the audit checklist.
 
 ## Step 3: Audit
 
-Use sections 4 to 7 of the audit checklist.
+Check structure, content and terminology drift against sections 4 to 7 of the audit checklist. Drift inside the app is a finding for the app team, with file and line; never change app code without asking.
 
-- Lint existing user docs first; the output is evidence. With more than about 10 pages, add `--summary` and read details only for the worst files:
+Lint existing user docs first; the output is evidence. With more than about 10 pages, add `--summary` and read details only for the worst files:
 
-  ```bash
-  python3 scripts/lint_docs.py <docs-folder> --inventory <repo-root>/ai/scribe/ui-strings.json --summary
-  ```
+```bash
+python3 scripts/lint_docs.py <docs-folder> --inventory <repo-root>/ai/scribe/ui-strings.json --summary
+```
 
-  Pages without scribe front matter all fail the front-matter and required-section checks. Report that once.
-
-- **Structure**: on-ramp, concept layer, feature-dump pages, pages that mix jobs, missing page types, coverage gaps.
-- **Content**: jargon, walls of text, missing outcomes, stale or invented labels, missing warnings, AI tells.
-- **Terminology drift**: the inventory's `variants`, plus one idea under different words in the app or the docs. Drift inside the app is a finding for the app team, with file and line; never change app code without asking.
+Pages without scribe front matter all fail the front-matter and required-section checks. Report that once.
 
 ## Step 4: Recommend, then wait
 
@@ -116,25 +110,14 @@ In chat, follow **Keep it short**: the summary, page counts, the first pages you
 
 ## Step 5: Write
 
-Read `style-rules.md`, `ai-tells.md` and the template for each page type before writing it.
+Read `style-rules.md`, `ai-tells.md` and the template for each page type before writing it. They hold the rules for every page. Two more need the whole picture:
+
+- One job per page. If a how-to starts teaching, move the teaching to a concept page and leave a one-line "why" and a link.
+- Take examples from the app's own domain, and from the user's situation when the request gives one ("chapter 9, edited on an iPad").
 
 **Order**: concept pages first, because everything else links to them. Then the tutorial and how-tos, then reference, troubleshooting, FAQ, glossary, release notes. Add glossary entries as you define terms.
 
 **Layout**: follow the folder's existing structure. Otherwise use `getting-started/`, `concepts/`, `how-to/`, `reference/`, `troubleshooting/`, with `glossary.md` and `faq.md` at the top, `release-notes/<version>.md`, and an index page (`type: index`) that leads with getting started and the concepts.
-
-**Every page**:
-
-- One job. If a how-to starts teaching, move the teaching to a concept page and leave a one-line "why" and a link.
-- Short. Say it once. Skip optional sections that have nothing real to say. A how-to is usually under 400 words, a troubleshooting page under 700. Cut background and unlikely cases, never the warning at the point of decision or the line that answers the reader's actual fear.
-- Destructive actions: warn right before the step, with "cannot" or "do not" in full. If the code doesn't show whether the loss can be undone, treat it as permanent in the warning and list the question.
-- Not templated. Phrase headings for the topic, write lead-ins that carry information, and let sections be as long as they need to be, which often means unequal.
-- Front matter: `title`, `type`, `summary`, `related`, `app_version`.
-- Title and first sentence say what the page helps with and whom it's for.
-- UI labels in bold, copied from the inventory. If you can't find a label, leave that step out and ask.
-- Specialist terms named, defined on first use, linked to the glossary.
-- Examples from writers' real work in the app's own domain, and from the user's situation when the request gives one ("chapter 9, edited on an iPad").
-- Honest about rough edges: if something is slow, confusing or has a gotcha, say so and what to do.
-- Screenshots: you usually can't take them. Where one would help, add an image reference with full alt text at the path it should live, and list it in the report. Never let an image carry an instruction the text doesn't.
 
 **Rewriting existing pages**: keep the facts that are right and check every label against the inventory. When a feature-dump page splits up, keep the old path for the page readers most likely want, or leave a short page there that links to the new ones. Ask before deleting it.
 

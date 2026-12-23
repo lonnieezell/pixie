@@ -2,28 +2,12 @@
 
 Criteria for steps 1 to 3 of scribe: finding the user docs, gathering inputs, and auditing what's there.
 
-## Contents
-
-1. Docs folder discovery
-2. Classifying a folder
-3. Inputs to gather
-4. Structure audit
-5. Content audit
-6. Terminology drift
-7. Severity
-
 ## 1. Docs folder discovery
 
 Look for every place documentation might live. Search the whole repo, not just the root, since monorepos keep docs beside each app.
 
 - Folders: `docs/`, `doc/`, `documentation/`, `guide/`, `guides/`, `help/`, `manual/`, `user-guide/`, `handbook/`, `support/`, `wiki/`, `kb/`.
-- Site generator configs, and the folder each one points at:
-  - MkDocs: `mkdocs.yml` (`docs_dir`, default `docs/`)
-  - Docusaurus: `docusaurus.config.*` (the `docs` plugin `path`, default `docs/`)
-  - VitePress: `.vitepress/config.*` (its parent folder)
-  - Starlight: `astro.config.*` with `@astrojs/starlight` (`src/content/docs/`)
-  - mdBook: `book.toml` (`src`, default `src/`, with `SUMMARY.md`)
-  - Jekyll: `_config.yml` (often `docs/` for GitHub Pages)
+- Site generator configs (MkDocs, Docusaurus, VitePress, Starlight, mdBook, Jekyll), and the folder each one points at.
 - Help inside the app: `*.help` bundles, `Resources/Help/`, `*.lproj/*.html`, Android `assets/help/`, in-app Markdown or HTML help folders, onboarding screens with long text.
 - Ignore pixie's own agent files: `docs/agents/`, `docs/design/`, `ai/`, `.claude/`.
 
@@ -38,24 +22,17 @@ Read a sample of pages (titles, first paragraphs, a few headings) before decidin
 | Content | Code samples, shell commands, config files, diagrams of modules | Screenshots, menu paths, FAQs, troubleshooting by symptom |
 | Audience | People changing the app | People using the app |
 
-Result per folder: **user-facing**, **developer-facing**, or **mixed** (both kinds of page, or one page doing both jobs).
+Result per folder: **user-facing**, **developer-facing**, or **mixed** (both kinds of page, or one page doing both jobs). Step 1 of SKILL.md says when to go ahead and when to stop and ask.
 
-Decision:
-
-- **Exactly one candidate, and it's clearly user-facing**: use it. Say which and why in one line, then continue.
-- **More than one candidate** (even when only one looks user-facing), or **the only candidate is mixed or developer-facing**: stop and ask. List each candidate with a one-line description of its contents and your guess, and offer a new user-facing folder (`user-guide/` or `help/`) as an option.
-- **Nothing found**: propose `user-guide/` (or `help/` if the app already says "Help"), and ask before creating it.
-
-Never write user docs into a developer-facing folder. Never move, rename or delete existing docs without approval. When user pages sit next to developer pages, audit only the user pages. You may list developer pages that contain user-facing content (a README section on "Using the app", a setup page that explains a settings screen) and suggest moving that content.
+When user pages sit next to developer pages, audit only the user pages. You may list developer pages that contain user-facing content (a README section on "Using the app", a setup page that explains a settings screen) and suggest moving that content.
 
 ## 3. Inputs to gather
 
-Read the code. Don't guess. Anything you can't find, ask about.
+Besides the UI-strings inventory. Take these from the code, and ask about anything it doesn't show.
 
-- **UI-strings inventory**: run `scripts/extract_ui_strings.py`. Then skim the views for the scope by hand, because the extractor misses strings built at runtime. Note labels that appear in more than one form.
 - **Features and flows in scope**: entry points (menus, toolbars, context menus, shortcuts, settings panes), what each saves or changes, and where the result shows.
 - **User roles**: who can do what (owner vs collaborator, game master vs player, admin vs member). Look for permission checks.
-- **Platforms and versions**: minimum OS, app version (Info.plist `CFBundleShortVersionString` or `MARKETING_VERSION`, `package.json`, `composer.json`, `Cargo.toml`, `tauri.conf.json`), platform differences (Mac vs iPad, web vs desktop).
+- **Platforms and versions**: minimum OS, app version, platform differences (Mac vs iPad, web vs desktop).
 - **Hardware and accounts**: iCloud or other account sign-in, MIDI devices, audio interfaces, printers, storage limits.
 - **Destructive or irreversible actions**: delete, empty trash, roll back, replace on sync, overwrite on export. Note what is recoverable and how (trash, auto-snapshot, backups), from the code, not from assumptions.
 - **Error messages**: exact text, what triggers each one, and what fixes it.

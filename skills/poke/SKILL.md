@@ -22,11 +22,11 @@ The user gives a section: a path, a feature name, or a description ("the file tr
 ## Step 1 — Scope the section
 
 - Locate entry components, state stores, hooks/services, and backend calls the section uses (for Tauri: `invoke()` calls and the matching `#[tauri::command]` handlers).
-- Identify the **component archetypes** involved (tree view, data grid, list with selection, form, modal/dialog, drag-and-drop, editor, search/filter, tabs, menus, settings panel, wizard...). A section usually has 2–4.
+- Identify the **component archetypes** involved (tree view, data grid, form, editor, drag-and-drop...). A section usually has 2–4.
 - For each archetype, pick 1–2 **reference apps** that set user expectations (e.g. tree → VS Code explorer / Finder; grid → Excel / Airtable; command palette → VS Code / Raycast; editor → the platform's native text editing). Use any the user named.
-- Note the platform (macOS / Windows / Linux / web) — keyboard and interaction conventions differ (Cmd vs Ctrl, Delete vs Backspace, Enter-to-rename on macOS vs F2 on Windows).
-- Build the **expectation checklist**: for each archetype, the reflex behaviors users of its reference apps will try. Start from [references/expectations.md](references/expectations.md) when an archetype is listed there. For any other archetype, ask: *"What would a regular user of [reference app] try first, by reflex, and be surprised not to find?"* Cover: discoverability, keyboard, mouse/trackpad, selection model, editing commit/cancel, undo, feedback, persistence, error recovery, empty/loading states, and platform conventions. Always add the general list:
-  - every action has feedback; long operations show progress and are cancellable; errors say what happened and what to do; undo or confirmation for anything destructive; shortcuts match platform conventions and are discoverable (menus/tooltips); state survives reload where users expect; nothing requires knowing a hidden gesture.
+- Note the platform (macOS / Windows / Linux / web), since keyboard and interaction conventions differ.
+- Build the **expectation checklist**: for each archetype, the reflex behaviors users of its reference apps will try. Start from [references/expectations.md](references/expectations.md) when an archetype is listed there. For any other archetype, ask: *"What would a regular user of [reference app] try first, by reflex, and be surprised not to find?"* Always add the general list:
+  - every action has feedback; long operations show progress and are cancellable; errors say what happened and what to do; undo or confirmation for anything destructive; shortcuts match platform conventions and are discoverable (menus/tooltips); state survives reload where users expect; empty and loading states are distinct; nothing requires knowing a hidden gesture.
 - List the **edge-case data** worth trying on this section (from the Pass A list below).
 - Write the **scope note**: files, archetypes, reference apps, platform, expectation checklist, edge-case data. If the section spans more than about 15 files, share the scope note with the user before Step 3.
 
@@ -35,9 +35,9 @@ The user gives a section: a path, a feature name, or a description ("the file tr
 Pick the best available option, in this order, and say which one you're using:
 
 1. **Project verification skill** — unless `docs/agents/pixie.json` sets `liveVerify.poke` to `false`, if the project has a local skill that drives the app the way a user does (such as one made by `create-verifier`), use it. It already knows how to start, drive, and clean up this app. Read its `features/` map and drive every entry point it lists for this section, not just the most convenient one.
-2. **App-specific automation MCP** — if tools are connected that can screenshot, read the DOM, click/type, and read logs inside the real app (e.g. for Tauri: `@hypothesi/tauri-mcp-server` with `tauri-plugin-mcp-bridge`, or `tauri-plugin-mcp`). Real backend, real IPC, real window. Start the app in dev mode first if needed.
-3. **Browser automation against the dev server** — Playwright or a connected browser tool pointed at the frontend dev server (e.g. Vite). For webview apps whose backend calls fail outside the shell, check whether the project mocks IPC (Tauri: `@tauri-apps/api/mocks` `mockIPC`); if not, note that backend-dependent flows can only be reviewed from code. Good for pure UI behavior, fast.
-4. **Computer use** on the user's machine against the built app — slow but real. Use for a small number of high-value flows.
+2. **App-specific automation MCP** — tools that drive the real app window with its real backend (e.g. for Tauri: `@hypothesi/tauri-mcp-server` with `tauri-plugin-mcp-bridge`, or `tauri-plugin-mcp`). Start the app in dev mode first if needed.
+3. **Browser automation against the dev server** — Playwright or a connected browser tool. For webview apps whose backend calls fail outside the shell, check whether the project mocks IPC (Tauri: `@tauri-apps/api/mocks` `mockIPC`); if not, note that backend-dependent flows can only be reviewed from code.
+4. **Computer use** on the user's machine against the built app — slow, so keep it to a few high-value flows.
 5. **Code-only** — if none of the above is available. Mark every live-only concern as *suspected*.
 
 If no live option exists, tell the user in one line what would enable one (e.g. running `create-verifier`, or adding the Tauri MCP bridge plugin to debug builds) and continue code-only.
@@ -51,7 +51,9 @@ Start Passes A and B as background `general-purpose` subagents, which read whole
 Run Pass C yourself in the main conversation while A and B work. Step 2 already set up the app here, and Pass C may need to ask the user for a test workspace.
 
 ### Pass A — Code correctness
-Look for: logic errors; state that can desync (optimistic updates without rollback, stale closures, derived state duplicated in two places); race conditions (rapid repeat actions, out-of-order async responses, unmounted-component updates); unhandled errors and swallowed promise rejections; missing loading/error/empty states; edge-case data (empty, one item, thousands of items, very deep nesting, very long names, unicode/emoji, names with `/`, `.`, leading spaces, duplicates); persistence bugs (what survives reload/restart, what shouldn't); backend boundary issues (unvalidated input, path handling, errors not surfaced to UI); performance traps (re-rendering whole lists, no virtualization for large data); accessibility basics (focus management, roles, labels).
+Trace the section's code for correctness bugs, following each action through to the backend and back. Include the kinds users hit that a plain logic review skips: state that desyncs or races under rapid repeat actions, errors that never reach the UI, unvalidated input and paths at the backend boundary, persistence across reload/restart, performance traps with large data, and accessibility basics (focus, roles, labels).
+
+Edge-case data: empty, one item, thousands of items, very deep nesting, very long names, unicode/emoji, names with `/`, `.`, leading spaces, duplicates.
 
 ### Pass B — Expectation gaps
 Check the implementation against every item on the expectation checklist. Done when every item is marked **pass**, **fail**, or **not checked** (with the reason). A fail is a finding only when you can name the step in one of this section's primary tasks where a user would try it and be stopped or misled. Report every other fail as a missing feature, or drop it if users of this app wouldn't look for it. Matching the reference app is not the goal.

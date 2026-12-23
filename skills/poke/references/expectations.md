@@ -1,6 +1,6 @@
 # Seed expectation checklists
 
-Starting checklists for common component archetypes. Use the ones that match the section. For any other archetype, derive a list the same way: *"What would a regular user of [reference app] try first, by reflex, and be surprised not to find?"*
+Starting checklists for common component archetypes. Use the ones that match the section.
 
 **Tree view:** Up/Down moves, Right expands/enters, Left collapses/goes to parent; Home/End; type-ahead to jump; Enter/F2 renames (per platform), Esc cancels rename, blur commits; rename selects the name without the extension; Shift/Cmd(Ctrl)-click multi-select; drag to move with clear drop target and auto-expand on hover; disallow dropping into itself; context menu on right-click *and* keyboard; delete with confirmation or undo; new item appears in rename mode in the right folder; expanded state and selection persist; active item revealed and scrolled into view; sort order is predictable (folders first, natural sort so `file2` < `file10`); collapse-all; large trees stay fast.
 
