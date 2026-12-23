@@ -319,7 +319,7 @@ Claude never runs this skill on its own. You must type `/pixie:design`.
 
 ## diagnose
 
-Finds the root cause of a bug or a slowdown before fixing anything. First it builds a feedback loop: one fast command that fails on this bug. Then it shrinks the repro, tests three to five ranked guesses, and confirms the cause with real evidence. The fix goes through `tdd`.
+Finds the root cause of a bug or a slowdown before fixing anything. First it builds a feedback loop: one fast command that fails on this bug. Then it shrinks the repro, tests its ranked guesses (usually three to five), and confirms the cause with real evidence. The fix goes through `tdd`.
 
 **Argument:** the bug report or an issue reference, such as `/pixie:diagnose #142`. Add `mode=diagnose-only` to stop at the cause with no fix.
 

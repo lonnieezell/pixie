@@ -15,7 +15,7 @@ Safety contract: after pruning, for the target area,
 
 If any of these fails, restore the tests responsible before finishing.
 
-What counts as a good or bad test is defined once, in the `tdd` skill's references: [good-tests.md](../tdd/references/good-tests.md), [bad-tests.md](../tdd/references/bad-tests.md) and [mocking.md](../tdd/references/mocking.md). Judge categories C, D and F against them. How to run a subset of tests for each stack is in [runners.md](../tdd/references/runners.md).
+What counts as a good test is defined once, under "A test worth keeping" in the [tdd skill](../tdd/SKILL.md). Read that section before Phase 2, and judge categories C, D and F against it.
 
 ## Unattended mode
 
@@ -81,7 +81,7 @@ Record the baseline commit, so a failed run can be reset to it:
 mkdir -p .prune/<area> && git rev-parse HEAD > .prune/<area>/baseline-sha
 ```
 
-Run only the area's tests (subset commands per stack: [runners.md](../tdd/references/runners.md)) and save the outputs to `.prune/<area>/before/`:
+Run only the area's tests and save the outputs to `.prune/<area>/before/`:
 
 1. Test run: pass/fail + timing per test (JUnit XML is ideal).
 2. Per-test coverage: which source lines/branches each test hits.
@@ -117,11 +117,11 @@ B. Third-party behavior: the test asserts behavior owned by a library/framework 
 
 C. Near-duplicates: tests with the same arrange/act shape differing only in input values. Action: merge into one parameterized test (data provider / Pest dataset / `test.each` / a Rust table of cases), preserving every input case. This is the same rule `tdd` follows when extending a test.
 
-D. Mock-only: the test only asserts that mocks were called and never asserts an observable result, and the same path is covered by a test asserting real outcomes. Delete or rewrite. Judge it against [mocking.md](../tdd/references/mocking.md): mocks of our own modules are the usual tell.
+D. Mock-only: the test only asserts that mocks were called and never asserts an observable result, and the same path is covered by a test asserting real outcomes. Delete or rewrite. Mocks of our own modules are the usual tell.
 
 E. Trivial: plain getters/setters, constructors that just assign, constants. Delete when covered incidentally by behavior tests.
 
-F. Over-granular: many tiny unit tests of private steps of one public operation. Action: replace with fewer tests at the public boundary that assert outcomes, keeping all distinct branches. Write the replacements to the standard in [good-tests.md](../tdd/references/good-tests.md).
+F. Over-granular: many tiny unit tests of private steps of one public operation. Action: replace with fewer tests at the public boundary that assert outcomes, keeping all distinct branches. Write the replacements to tdd's "A test worth keeping" standard.
 
 Always mark as HIGH risk / default keep:
 - Regression tests. Look for:
