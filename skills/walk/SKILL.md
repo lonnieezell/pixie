@@ -33,7 +33,7 @@ Read [goal-files.md](references/goal-files.md) for the goal file format, persona
 - **`all`**: every file in `goals/` except its README.
 - **No goals yet**, and none given: offer to seed three from the feature map, as the reference describes.
 
-Resolve each journey's persona (argument, then the goal's `## Persona`, then the goals README's default). A goal file outside `goals/` works the same way; when nothing gives a persona, propose one as the reference says and pass it with `--persona`. Then show the user, for each journey: the goal as the walker will read it, the stop point, the persona, and a summary of the Setup. For `all`, also the order and a rough cost: each journey is one walker and one triager run, often 10–20 minutes. Ask once whether to go or change something. **Nothing launches before the user agrees.**
+Resolve each journey's persona as the reference says. A goal file outside `goals/` works the same way; pass a persona you had to propose with `--persona`. Then show the user, for each journey: the goal as the walker will read it, the stop point, the persona, and a summary of the Setup. For `all`, also the order and a rough cost: each journey is one walker and one triager run, often 10–20 minutes. Ask once whether to go or change something. **Nothing launches before the user agrees.**
 
 ## 3. Launch
 
@@ -178,13 +178,14 @@ In the terminal, reply with the summary, the journeys table, each finding's titl
 
 ## 10. Ask once: fix, file or leave
 
-Ask once, with AskUserQuestion, two questions:
+Ask once, with everything in one AskUserQuestion call:
 
 1. **Findings:** apply the suggested actions (the default), or change some (the user names them, such as `W1 file, W4 fix`), or file them all, or leave them all.
    - **Fix**: test-first through the `tdd` skill, one test per finding for the state its steps reach (a role and name on a control, an empty state's message, a dialog's title). A change to a control's role or name can break the verifier's recipes: update the feature map in the same change. Afterwards, offer to walk that journey again.
-   - **File**: one GitHub issue per finding, holding its entry from the report and the steps to reach it as user actions (menus, buttons, typed text). Describe the screenshots in words, since `ai/` is gitignored. Ask whether to label them `ready-for-agent`, so `tackle` can take each to a PR. If `docs/agents/pixie-labels.md` exists, use its label for that role.
+   - **File**: one GitHub issue per finding, holding its entry from the report and the steps to reach it as user actions (menus, buttons, typed text). Describe the screenshots in words, since `ai/` is gitignored.
    - **Leave**: the report is saved, and nothing else changes.
-2. **Harness and map gaps** (only if there are any): run `/pixie:maintain-verifier` with this report as its input, file them as one issue for the verifier, or leave them.
+2. **Label** (only if a suggested action is file): label the filed issues `ready-for-agent`, so `tackle` can take each to a PR? Recommend no: queuing them is the user's go-ahead, not yours. If `docs/agents/pixie-labels.md` exists, use its label for that role.
+3. **Harness and map gaps** (only if there are any): run `/pixie:maintain-verifier` with this report as its input, file them as one issue for the verifier, or leave them.
 
 ## 11. Clean up
 

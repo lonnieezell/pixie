@@ -2,7 +2,7 @@
 
 `docs/agents/voice.md` in the target repo says how the brand sounds and which facts copy may use. Each run reads it, so the questions are asked once per project. The reader and the judge see a copy of it as `context.md`. Never put secrets or personal data in it.
 
-If `docs/agents/pitch.md` exists, `pitch` already holds the audience, the customer words and the verified facts. Don't copy them into this file. The run's `context.md` takes those sections from `pitch.md` (see the last section).
+If `docs/agents/pitch.md` exists, `pitch` already holds the audience, the customer words and the verified facts. Don't copy them into this file. The run's `context.md` takes those sections from `pitch.md`.
 
 ## Building the profile
 
@@ -51,23 +51,3 @@ Only when `docs/agents/pitch.md` doesn't exist:
 ```
 
 The **Job** is one of `sell` (persuade someone to take an action), `explain` (help articles, docs, blog posts that teach), `legal`, or `support`. Only `sell` pages are rated on the `sell` lens and judged on it in rewrites. Pages that explain still have to sound human.
-
-## Scan settings
-
-House style beats the tell list. Map the profile's mechanics to `--allow` for `voice.py scan` and `voice.py variants`:
-
-| The profile says | Pass |
-|---|---|
-| Dashes are house style | `em-dash` |
-| Title Case headings | `title-case` |
-| The brand positions itself with "not X, but Y" on purpose | `contrast` (still one per section at most) |
-| Triads are a deliberate device | `triads` |
-
-## The run's context.md
-
-For each page run, write `RUN/context.md`:
-1. the whole voice file;
-2. if `docs/agents/pitch.md` exists, its **Audience**, **Customer words** and **Verified facts** sections, under a line that says they come from it;
-3. one line naming the page's row, such as `This page: About (/about), job: sell`.
-
-For a page with no row, add a row to the voice file first. Ask the user for the job only if it isn't obvious from the page.

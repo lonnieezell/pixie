@@ -150,16 +150,6 @@ Only in a whole-site run. They're rated once for the site, from every page's fir
 
 ## Rewrite slots
 
-A finding that needs new copy names the slot it belongs in. A slot ending in `headline`, `subhead` or `cta` has a word limit of 12, 30 or 5 words. Common slots:
+A finding that needs new copy names the slot it belongs in. Common slots:
 
 `hero.headline`, `hero.subhead`, `hero.cta`, `section.stakes`, `section.value`, `section.guide`, `section.plan`, `section.success`, `section.transitional`, `section.explanatory`, `section.faq`, `section.NAME.headline` for a section's own heading, `nav.cta`.
-
-The lenses that judge each slot. A slot that fits two rows takes the first row it fits, so `hero.cta` is judged as a CTA:
-
-| Slot | Lenses |
-|---|---|
-| `*.cta` | first, focus, copy |
-| `hero.*` | first, story, position, copy, fit |
-| `section.stakes`, `section.success`, `section.plan`, `section.guide` | story, proof, copy |
-| `section.value`, `section.explanatory` | position, proof, copy |
-| `section.transitional`, `section.faq` | focus, proof, copy |

@@ -1,9 +1,6 @@
 # Voice rubric
 
-The checks `voice` rates a page against. The question behind all of them: would a reader who uses AI tools every day believe a person who knows this business wrote this page? [research/](research/) has the sources. In short:
-- Experienced readers spot generated copy by its vocabulary, its structure, its lack of originality, its quotes and its tidy endings (Russell et al. 2025).
-- Readers trust copy less when they suspect a machine wrote it, most of all emotional copy such as about pages and founder notes (Kirk & Givi 2025).
-- The fix that holds up is specific, first-hand, true detail. Swapping synonyms doesn't hold up.
+The checks `voice` rates a page against. The question behind all of them: would a reader who uses AI tools every day believe a person who knows this business wrote this page? [research/](research/) has the sources. Readers trust copy less when they suspect a machine wrote it, most of all emotional copy such as about pages and founder notes. The fix that holds up is specific, first-hand, true detail, not a synonym.
 
 Nothing here proves who or what wrote a page, so never say a page *was* written by AI. Say it *reads as generated* and name the tell. And never promise that a change will lift conversion: no study shows that removing tells does.
 

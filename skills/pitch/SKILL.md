@@ -6,14 +6,9 @@ disable-model-invocation: true
 
 # Pitch
 
-Find out whether a marketing page makes its case to the visitor it's meant for, and make it better. StoryBrand's SB7 is the backbone: the customer is the hero, the brand is the guide, and the page must pass the grunt test. The other methods fill SB7's known gaps:
-- **Positioning:** SB7 pages read alike.
-- **Proof and risk.**
-- **Line-level copy.**
-- **Focus and friction.**
-- **Fit:** the right opening for this visitor's awareness level, and for B2B buying groups.
+Find out whether a marketing page makes its case to the visitor it's meant for, and make it better. StoryBrand's SB7 is the backbone, and other methods fill its known gaps: positioning, proof, line-level copy, focus and audience fit.
 
-[references/lenses.md](references/lenses.md) is the rubric. [references/methods.md](references/methods.md) says where each check comes from, how strong its evidence is, and how conflicts between the methods are settled. No method has controlled evidence that it raises conversion, so never tell the user a change *will* lift conversion. Say which lens it improves and why.
+[references/lenses.md](references/lenses.md) is the rubric the critic and the judge read. [references/methods.md](references/methods.md) says where each check comes from and how strong its evidence is: read it only when the user asks why a check exists. No method has controlled evidence that it raises conversion, so never tell the user a change *will* lift conversion. Say which lens it improves and why.
 
 Pitch covers messaging and conversion on marketing pages. Visual design goes to `design-critique`, user docs to `scribe`, and app task flows to `walk`. A finding that is only about one of those goes in the report's **Out of scope** list with a pointer.
 
@@ -31,13 +26,15 @@ Make the run folder `RUN` = `ai/pitch/YYYY-MM-DD-SLUG/`, where `SLUG` comes from
 
 ## 1. Context
 
-Read `docs/agents/pitch.md`, whose format is in [references/context-file.md](references/context-file.md). If it's missing, draft it from what the repo and the site already say: the README, the current copy, pricing, testimonials. Then ask the user to confirm or correct the parts the page can't say about itself, in one AskUserQuestion with up to 4 questions, each with your recommended answer:
+Read `docs/agents/pitch.md`. If it's missing, draft it in the format in [references/context-file.md](references/context-file.md), from what the repo and the site already say: the README, the current copy, pricing, testimonials. Then ask the user to confirm or correct the parts the page can't say about itself, in one AskUserQuestion with up to 4 questions, each with your recommended answer:
 - who it's for, and B2C, B2B with one buyer, or B2B with a buying group;
 - the page's goal, its traffic source and the visitors' awareness level;
 - competitors and alternatives;
 - whether customer words exist (reviews, interviews, support tickets) and where.
 
-"Don't know" is a fine answer: the checks that need it are then rated `na`, never guessed. Save the file, then write `RUN/context.md` as the reference's last section describes.
+"Don't know" is a fine answer: the checks that need it are then rated `na`, never guessed. Save the file.
+
+For each page, copy the whole file to `RUN/context.md` and add one last line that names the page's row in its **Pages** table: `This page: Home (/)`. For a page with no row, add a row first: ask the user for its goal, and leave traffic and awareness empty if they don't know.
 
 Verified facts matter most. Rewrites may use only the facts in the page or the context file. Anything else becomes a `[placeholder]`.
 
@@ -102,13 +99,33 @@ The winning rewrite for each slot comes from a contest, not from your first draf
 
    List these as **Direct fixes** in the report, each with its exact text. They don't take a slot.
 2. **Choose the slots.** Take `hero.headline`, plus each remaining accepted finding with a `slot` and severity S1–S3, up to 6 slots in total, most severe first. One slot can answer several findings. List them in that order in `variants.json`. Earlier slots get first claim on a phrase (step 6).
-3. **Write 3–5 variants per slot**, each from a different angle in [methods.md](references/methods.md) (**Choosing angles for rewrite variants**), choosing the angles that fit the slot and the awareness level:
+3. **Write 3–5 variants per slot**, each from a different angle, so the judge gets real alternatives and not five wordings of one idea. Choose the angles that fit the slot and the awareness level:
+
+   | Angle | Leads with |
+   |---|---|
+   | `offer` | what it is and how to get it, plainly (most aware visitors) |
+   | `outcome` | the success, and who they become |
+   | `problem` | the external problem and how it feels |
+   | `difference` | what the alternatives can't do |
+   | `shift` | the change that makes this matter now |
+   | `customer` | the customers' own words (only when the context lists some) |
+   | `proof` | the strongest verified fact or result (product aware visitors) |
+
    - Rules for every variant:
      - keep to the context file's voice;
      - use only the page's facts and the context file's verified facts, with a `[placeholder]` for anything else. In a site run, a fact found only on another page of the site isn't verified: sites contradict themselves, which is what the site lens checks;
-     - stay within the slot's word limit in `lenses.md`;
+     - a slot ending in `headline`, `subhead` or `cta` has a limit of 12, 30 or 5 words;
      - don't lean on the same quote or phrase in every slot. The slots will be read together on one page.
    - Section slots get the section's full copy: heading, body, and the steps or bullets, one per line.
+   - Each slot's `lenses` come from the first row it fits:
+
+     | Slot | Lenses |
+     |---|---|
+     | `*.cta` | first, focus, copy |
+     | `hero.*` | first, story, position, copy, fit |
+     | `section.stakes`, `section.success`, `section.plan`, `section.guide` | story, proof, copy |
+     | `section.value`, `section.explanatory` | position, proof, copy |
+     | `section.transitional`, `section.faq` | focus, proof, copy |
    - Write them to `RUN/variants.json`:
 
    ```json
@@ -117,7 +134,7 @@ The winning rewrite for each slot comes from a contest, not from your first draf
      "current": "Unlock seamless bookkeeping", "variants": [{"angle": "offer", "text": "…"}, {"angle": "outcome", "text": "…"}, {"angle": "difference", "text": "…"}]}]
    ```
 
-   `must_fix` is the problem the findings name, in one sentence the judge can check a candidate against. `lenses` comes from the slot table in `lenses.md`. `current` is the page's current copy (`null` for a new section). It always runs as the control, so a rewrite has to beat what's there.
+   `must_fix` is the problem the findings name, in one sentence the judge can check a candidate against. `current` is the page's current copy (`null` for a new section). It always runs as the control, so a rewrite has to beat what's there.
 4. **Gate and seal.**
 
    ```bash

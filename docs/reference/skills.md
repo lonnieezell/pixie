@@ -795,5 +795,5 @@ Watches a first-time user try to get one real thing done in the running app, suc
 
 **Output:** a report at `ai/walk/<date>/report.md`, with each goal's run folder, triage and audit beside it. If git doesn't already ignore `ai/`, it adds that line to `.gitignore`. The report has each goal's outcome and costs (actions, backtracks, hints, images viewed, dead ends, tokens, tool calls, time), then the real findings ranked S1 to S4, each with a suggested action. Hints, gaps in the feature map, and gaps in the verification skill have their own sections, apart from the findings.
 
-**Follow-up:** it asks once whether to fix, file or leave the findings, and what to do with the gaps in the verification skill: run `maintain-verifier`, file them as one issue, or leave them. Run `tackle` on the issues to fix them.
+**Follow-up:** in one prompt, it asks whether to fix, file or leave the findings, whether to label filed issues `ready-for-agent` (the default is no), and what to do with the gaps in the verification skill: run `maintain-verifier`, file them as one issue, or leave them. Run `tackle` on the issues to fix them.
 

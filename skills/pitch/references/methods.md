@@ -1,6 +1,6 @@
 # The methods behind pitch
 
-Why each lens exists, where its checks come from, how strong the evidence is, and how the skill settles disagreements between methods. Read this when a user asks "why does it say that?", when you write rewrite variants, or when you change [lenses.md](lenses.md). The full research notes, with every source and what couldn't be verified, are in [research/](research/).
+Why each lens exists, where its checks come from, how strong the evidence is, and how the skill settles disagreements between methods. Read this when a user asks "why does it say that?", or when you change [lenses.md](lenses.md). The full research notes, with every source and what couldn't be verified, are in [research/](research/).
 
 **No method here has controlled evidence that it raises conversion.** The strongest evidence is about how people read pages (NN/g) and how readability correlates with conversion (Unbounce's 41,000-page benchmark). Everything else is practitioner experience, mostly from people who sell training in their own method. So the skill treats the methods as lenses, not laws. Every check names its source, and the report never claims a change will lift conversion.
 
@@ -107,18 +107,16 @@ Donald Miller, *Building a StoryBrand* (2017; the 2.0 edition of January 2025 ke
 | Dunford's differentiated features vs. SB7's "don't talk about yourself" | Features are welcome when each one is tied to the customer's outcome (`position.value-link`). |
 | Harry Dry's falsifiability vs. SB7's empathy and philosophical lines | Dry's tests apply to claims and headlines only. |
 
-## Choosing angles for rewrite variants
+## Where the rewrite angles come from
 
-Each angle is a different method's idea of what the copy should lead with. Variants written from different angles give the judge real alternatives, not five wordings of one idea. Pick 3–5 angles that fit the slot and the awareness level, and write one variant for each:
+Step 5 of the skill lists the angles rewrite variants are written from. Each is a different method's idea of what the copy should lead with:
 
-| Angle | Leads with | From |
-|---|---|---|
-| offer | what it is and how to get it, plainly | Shapiro; Schwartz, most aware |
-| outcome | the success and who they become | SB7 success and identity |
-| problem | the external problem and how it feels | SB7 problem; PAS |
-| difference | what the alternatives can't do | Dunford; Moore's "Unlike" |
-| shift | the change that makes this matter now | Raskin; Dunford insight |
-| customer | the customers' own words from `context.md` | Copyhackers voice of customer; JTBD |
-| proof | the strongest verified fact or result | Copyhackers Prove It; Schwartz, product aware |
-
-The `customer` angle needs customer words, and the `proof` angle needs a verified fact in `context.md`. Never invent a number, a name, a quote or a guarantee. Write a `[placeholder]` instead, and the owner fills it in.
+| Angle | From |
+|---|---|
+| offer | Shapiro; Schwartz, most aware |
+| outcome | SB7 success and identity |
+| problem | SB7 problem; PAS |
+| difference | Dunford; Moore's "Unlike" |
+| shift | Raskin; Dunford insight |
+| customer | Copyhackers voice of customer; JTBD |
+| proof | Copyhackers Prove It; Schwartz, product aware |

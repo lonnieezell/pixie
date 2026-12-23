@@ -2,8 +2,6 @@
 
 `docs/agents/pitch.md` in the target repo holds what a page can't say about itself. Each run reads it, so the questions are asked once per project, not once per run. The critic and the judge see a copy of it as `context.md`. Never put secrets or personal data in it.
 
-Draft it from what the repo and the site already say (the README, the existing copy, the pricing page, testimonials in the code). Then ask the user to confirm or correct it, rather than asking them to write it from nothing.
-
 ## Format
 
 ```markdown
@@ -47,8 +45,4 @@ How the brand sounds, and words it never uses.
 | Pricing | `/pricing` | Start a free trial | site navigation | product aware |
 ```
 
-Awareness levels are `most aware`, `product aware`, `solution aware`, `problem aware` and `unaware` ([methods.md](methods.md), **Fit**). "Don't know" is a fine answer: leave the cell empty, and the checks that need it are rated `na`.
-
-## The run's context.md
-
-For each page run, copy the whole file to `RUN/context.md` and add one line at the end that names the page's row: `This page: Home (/)`. For a page with no row, add a row first: ask the user for its goal, and leave traffic and awareness empty if they don't know.
+Awareness levels are `most aware`, `product aware`, `solution aware`, `problem aware` and `unaware`. When the user doesn't know, leave the cell empty.

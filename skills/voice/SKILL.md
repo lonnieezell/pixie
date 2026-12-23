@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 Find the copy on a page that reads as generated, templated or hollow, and rewrite it so it reads like a person who knows the business wrote it. Where the page's job is to sell, also make it sell better line by line.
 
-The aim is what a reader notices, not what a detector scores. Experienced readers spot generated copy by its vocabulary, its structure, its lack of originality, its quotes and its tidy endings. They keep spotting it after the vocabulary is scrubbed. Readers also trust copy less when they suspect a machine wrote it, most of all emotional copy. The fix that holds up is specific, first-hand, true detail, so this skill never invents any. [references/rubric.md](references/rubric.md) is the rubric, and [references/research/](references/research/) has the sources.
+The aim is what a reader notices, not what a detector scores. Readers keep spotting generated copy after its vocabulary is scrubbed. The fix that holds up is specific, first-hand, true detail, so this skill never invents any. [references/rubric.md](references/rubric.md) is the rubric the reader and the judge use, and [references/research/](references/research/) has the sources.
 
 Three rules run through every step:
 - **Never claim authorship.** Say "reads as generated" and name the tell. Nothing here proves who wrote a page.
@@ -35,13 +35,17 @@ Make the run folder `RUN` = `ai/voice/YYYY-MM-DD-SLUG/`, where `SLUG` comes from
 
 ## 1. Voice file
 
-Read `docs/agents/voice.md`. Its format, and how to infer a voice from the repo, are in [references/voice-file.md](references/voice-file.md). If it's missing, draft it before asking anything: find the brand's best human writing, lint it, and write the profile from it. If `docs/agents/pitch.md` exists, use its facts and customer words rather than asking again. Then ask the user to confirm or correct, in one AskUserQuestion with up to 4 questions, each with your recommended answer:
+Read `docs/agents/voice.md`. If it's missing, draft it before asking anything: [references/voice-file.md](references/voice-file.md) has its format and how to infer a voice from the brand's best human writing. If `docs/agents/pitch.md` exists, use its facts and customer words rather than asking again. Then ask the user to confirm or correct, in one AskUserQuestion with up to 4 questions, each with your recommended answer:
 - whether the drafted voice profile is right (show the traits and one reference passage);
 - each page's job (`sell`, `explain`, `legal` or `support`), only when the user's request and the page don't make it clear;
 - house style that looks like a tell: dashes, Title Case headings, deliberate "not X, but Y" positioning;
 - where customer words and verified facts live, if neither file has them.
 
-"Don't know" is a fine answer. The checks that need it are rated `na`, never guessed. Save the file, then write `RUN/context.md` as the reference's last section says, and note the `--allow` values its **Scan settings** table gives as `ALLOW`.
+"Don't know" is a fine answer. The checks that need it are rated `na`, never guessed. Save the file.
+
+For each page, write `RUN/context.md`: the whole voice file; then, if `docs/agents/pitch.md` exists, its **Audience**, **Customer words** and **Verified facts** sections, under a line that says they come from it; then one line naming the page's row, such as `This page: About (/about), job: sell`. For a page with no row, add one to the voice file first.
+
+House style beats the tell list. `ALLOW` lists what the profile permits: `em-dash` when dashes are house style, `title-case` for Title Case headings, `contrast` when "not X, but Y" is deliberate positioning (still one per section at most), `triads` when they're a deliberate device.
 
 Rewrites may use only the facts on the page or in the context. Anything else becomes a `[NEEDS: …]` placeholder.
 
@@ -102,7 +106,7 @@ If the same words show up on many pages, they usually come from one component. S
 
 1. **Sort out the direct fixes first.** Fixes with one right text skip the contest. The reference lists them. Lint each one's new text with `voice.py lint --placeholders-ok`. List them as **Direct fixes** in the report.
 2. **Choose the slots.** Each remaining accepted finding with a `slot` and severity S1–S3 is a slot, up to 8, most severe first. One slot can answer several findings. Name it `FN.KIND`, such as `F2.body`, after its first finding. Never make a slot of quoted speech or a testimonial. Findings left over past 8 go in the report's **Not rewritten** list, and the terminal summary offers another round on them.
-3. **Write 3–5 variants per slot**, each from a different angle in the reference. When the passage might be better gone, one variant is a cut with `"text": ""`, so deleting it competes with rewriting it. Keep to the voice profile. Use only the page's facts and the context's facts, with a `[NEEDS: …]` placeholder for anything else. In a site run, a fact found only on another page isn't verified. The slots are read together on one page, so don't lean on the same phrase in every slot, and don't retell a fact or story another section already tells: a reader notices the second telling. Write them to `RUN/variants.json`:
+3. **Write 3–5 variants per slot**, each from a different angle in the reference. When the passage might be better gone, one variant is a cut with `"text": ""`, so deleting it competes with rewriting it. In a site run, a fact found only on another page isn't verified. The slots are read together on one page, so don't lean on the same phrase in every slot, and don't retell a fact or story another section already tells: a reader notices the second telling. Write them to `RUN/variants.json`:
 
    ```json
    [{"slot": "F2.body", "finding": "F2", "must_fix": "The intro is a scene-setting run-up with three marker words and says nothing a reader can check.",
