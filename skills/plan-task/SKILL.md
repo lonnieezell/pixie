@@ -154,12 +154,17 @@ Use one diagram, or two only if the change has both a meaningful flow and a sche
 
 ## Step 5: Review, then create
 
-1. Make a temporary file with `mktemp "${TMPDIR:-/tmp}/plan.XXXXXX"`, save the draft to the path it prints, and show the user the full title and body. **Title:** short and imperative, e.g. `Add CSV export to the invoices list`. For a bug, describe the symptom, e.g. `Invoice totals are wrong after a refund`.
-2. Resolve open questions. Ask each one with AskUserQuestion, your default as the first, recommended option. Move answered ones into **Decisions** (or drop them if they follow an existing pattern). Ones the user leaves to you stay under **Assumed defaults**. If Step 3 proposed a split, ask about it here too.
-3. Ask: "Want any changes, or should I create the issue?" Revise until they approve.
-4. Find the queue label. If `docs/agents/pixie-labels.md` exists, use its label for the `ready-for-agent` role. Otherwise use `ready-for-agent`. Every mention of `ready-for-agent` below means this label. Quote it in commands. Ask with AskUserQuestion whether to label it `ready-for-agent`, so `/pixie:tackle` can pick it up. Default to **no**: queuing it is the user's go-ahead, not yours.
-5. Before posting, confirm the target repo with `gh repo view --json nameWithOwner -q .nameWithOwner` and check `gh auth status`. If the repo looks wrong, ask. If the user wants the label, check it exists with `gh label list --json name --limit 200`, and create it with `gh label create "ready-for-agent"` if it doesn't.
-6. If there's a source issue and the plan isn't split, ask with AskUserQuestion whether to **update the source issue** with the plan or **create a new issue**. Recommend updating it. A split always creates new issues.
+1. Confirm the target repo with `gh repo view --json nameWithOwner -q .nameWithOwner` and check `gh auth status`. If the repo looks wrong, ask.
+2. Find the queue label. If `docs/agents/pixie-labels.md` exists, use its label for the `ready-for-agent` role. Otherwise use `ready-for-agent`. Every mention of `ready-for-agent` below means this label. Quote it in commands.
+3. Make a temporary file with `mktemp "${TMPDIR:-/tmp}/plan.XXXXXX"`, save the draft to the path it prints, and show the user the full title and body. **Title:** short and imperative, e.g. `Add CSV export to the invoices list`. For a bug, describe the symptom, e.g. `Invoice totals are wrong after a refund`.
+4. Ask everything in **one** AskUserQuestion call, in this order:
+   - **Each open question**, your default as the first, recommended option.
+   - **Post it?** Name the repo in the question. Options: "Create the issue" and "Change something first". If there's a source issue and the plan isn't split, offer "Update #N" (recommended), "Create a new issue" and "Change something first". A split always creates new issues.
+   - **Label it `ready-for-agent`**, so `/pixie:tackle` can pick it up? "No" is the first, recommended option: queuing it is the user's go-ahead, not yours.
+
+   A call holds 4 questions. If there are more than 2 open questions, or Step 3 proposed a split, ask those in a call of their own first and update the draft. Then show it again and ask the rest.
+5. Act on the answers. Move answered questions into **Decisions** (or drop them if they follow an existing pattern). Ones the user leaves to you stay under **Assumed defaults**. If the user asked for a change, or an answer differs from the default the draft was built on, revise the draft, show what changed, and ask only **Post it?** again. Post only a draft the user has approved. Keep their label answer.
+6. If the user wants the label, check it exists with `gh label list --json name --limit 200`, and create it with `gh label create "ready-for-agent"` if it doesn't.
 7. Post it, adding the label only if the user said yes:
    - **New issue:**
      ```bash

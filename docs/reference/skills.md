@@ -436,10 +436,12 @@ Turns a product manager's task description into a short implementation plan. The
 2. Claude replies with a one-line summary of what the task asks for. If it misread the task, say so now.
 3. If the text has no ticket ID, Claude asks for one once. Type the ID, or pick "No ticket".
 4. Claude checks open issues and PRs for the same work. If an issue already covers the task, it asks whether to go on.
-5. Claude shows you the draft title and body. It asks you each open question, with its own default as the recommended answer. Ask for changes, or approve it.
-6. Claude asks whether to label the issue `ready-for-agent` so `tackle` can pick it up. The default is no.
-7. If you named a source issue, Claude asks whether to write the plan into that issue or create a new one that links it. A split always creates new issues.
-8. Claude posts the plan and replies with the issue URL and the `tackle` command to run next. If you named a source issue, Claude removes `needs-triage` from it.
+5. Claude shows you the draft title and body, then asks everything in one prompt:
+   - Each open question, with its own default as the recommended answer. If there are more than two, or it suggests a split, those come first in a prompt of their own.
+   - Whether to post the draft or change something first. If you named a source issue, you also choose between writing the plan into that issue and creating a new one that links it. A split always creates new issues.
+   - Whether to label the issue `ready-for-agent` so `tackle` can pick it up. The default is no.
+6. If you ask for a change, or pick an answer other than the default, Claude revises the draft and asks for your approval again.
+7. Claude posts the plan and replies with the issue URL and the `tackle` command to run next. If you named a source issue, Claude removes `needs-triage` from it.
 
 **Limits:**
 

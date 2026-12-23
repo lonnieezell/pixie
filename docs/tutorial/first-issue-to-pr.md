@@ -153,21 +153,19 @@ Claude then studies the code and shows you a draft GitHub issue. The draft has:
 - Build steps a coding agent can follow.
 - A "Done when" checklist.
 
-Read the decisions table. This is where you catch a wrong guess. If you disagree with one, say so, for example:
+Read the decisions table. This is where you catch a wrong guess.
+
+Under the draft, Claude asks everything it needs in one prompt: any open questions, with its own default as the recommended answer, whether to post the draft, and whether to label it. If you disagree with a decision, pick **Change something first** and say what, for example:
 
 ```text
 Exactly $100 should not get the discount. Otherwise looks good.
 ```
 
-If the draft has open questions, Claude asks each one, with its own default as the recommended answer. When you're happy, approve it:
-
-```text
-Create the issue.
-```
+Claude revises the draft and asks again. When you're happy, pick **Create the issue**.
 
 ## Step 4: Queue the issue for an agent
 
-`tackle` works from a queue. An issue joins the queue when it has the `ready-for-agent` label. Before posting, Claude asks whether to add it. The default is no, because you decide when a plan is ready to build. This plan is ready, so pick **Yes**.
+`tackle` works from a queue. An issue joins the queue when it has the `ready-for-agent` label. The label question in that same prompt decides this. The default is no, because you decide when a plan is ready to build. This plan is ready, so pick **Yes**.
 
 Claude creates the label if the repo doesn't have it, then creates the issue. It replies with the issue URL and the command to run next. Note the issue number. It's `1` in a new repo.
 
