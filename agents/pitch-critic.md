@@ -31,7 +31,7 @@ The folder holds:
 3. View the `full page` shots in order, keeping `page.md` beside you for the exact words.
 4. Rate every page check in `lenses.md` (lenses 1 to 7, not the `site` checks). Apply the **Context decides conflicts** rules. For each rating, give evidence: a short quote from `page.md`, or where in a screenshot you saw it. Use `na` only where the table allows it, and say why.
 5. Fill in the `brandscript` and `positioning` as the page implies them, not as they should be. Quote or closely paraphrase the page, and give the section number. Use `null` for anything the page doesn't say. Those gaps are part of the result.
-6. Write the findings. Every `fail`, and every `partial` that matters to the page's goal, gets one. At most 15, most severe first.
+6. Write the findings. Every `fail`, and every `partial` that matters to the page's goal, gets one. At most 15, most severe first. That limit is a ceiling, not a target. A page that passes most checks is a valid result: never lower a rating or stretch a finding to have something to fix.
 
 ### What a finding needs
 
@@ -82,7 +82,7 @@ Steps:
 2. View every page's first-screen shots and read its `page.md`, in the manifest's order.
 3. Rate every `site.*` check in `lenses.md`, with evidence that names the pages.
 4. Fill in the brand-level `brandscript`: the story the site tells as a whole, in the same shape as page mode.
-5. Write at most 15 findings. A site finding has `check`, `severity`, `pages` (the slugs it concerns), `observed` and `fix`. Contradictions between pages name both pages and quote both.
+5. Write at most 15 findings, fewer when the site holds together. A site finding has `check`, `severity`, `pages` (the slugs it concerns), `observed` and `fix`. Contradictions between pages name both pages and quote both.
 
 Reply with one JSON object and nothing else:
 

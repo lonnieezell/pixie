@@ -10,6 +10,8 @@ Find out whether a marketing page makes its case to the visitor it's meant for, 
 
 [references/lenses.md](references/lenses.md) is the rubric the critic and the judge read. [references/methods.md](references/methods.md) says where each check comes from and how strong its evidence is: read it only when the user asks why a check exists. No method has controlled evidence that it raises conversion, so never tell the user a change *will* lift conversion. Say which lens it improves and why.
 
+A page that already makes its case is a valid result, and the report says so. Never add, stretch, or upgrade a finding to fill a slot or a severity.
+
 Pitch covers messaging and conversion on marketing pages. Visual design goes to `design-critique`, user docs to `scribe`, and app task flows to `walk`. A finding that is only about one of those goes in the report's **Out of scope** list with a pointer.
 
 `SCRIPTS` below is `${CLAUDE_SKILL_DIR}/scripts`. `capture.mjs` needs Node and the Pixie Playwright cache, and `pitch.py` needs Python 3.
@@ -204,7 +206,7 @@ Sections to add, move or remove (structure findings), in the page order the awar
 Hand-offs to other skills; rejected findings and why; truncation; checks rated na and why.
 ```
 
-In the terminal: the grunt result, the seven scores in one line, the top three findings, how many rewrites changed the copy, and the report's path.
+In the terminal: the grunt result, the seven scores in one line, up to three findings to fix first (or "nothing urgent"), how many rewrites changed the copy, and the report's path.
 
 ## 7. Ask once: fix, file or leave
 

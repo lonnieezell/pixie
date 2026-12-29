@@ -10,7 +10,8 @@ Find the copy on a page that reads as generated, templated or hollow, and rewrit
 
 The aim is what a reader notices, not what a detector scores. Readers keep spotting generated copy after its vocabulary is scrubbed. The fix that holds up is specific, first-hand, true detail, so this skill never invents any. [references/rubric.md](references/rubric.md) is the rubric the reader and the judge use, and [references/research/](references/research/) has the sources.
 
-Three rules run through every step:
+Four rules run through every step:
+- **Never pad.** A page that already reads as a person wrote it is a valid result, and the report says so. Never add, stretch, or upgrade a finding to fill a slot or a severity.
 - **Never claim authorship.** Say "reads as generated" and name the tell. Nothing here proves who wrote a page.
 - **Never promise a lift.** No study shows that removing tells raises conversion. Say which lens a change improves and why.
 - **Never run or quote an AI detector.** A detector answers "was a model involved?", not "would a person trust this?".
@@ -188,7 +189,7 @@ Hand-offs to other skills; rejected findings and why; checks rated na and why; c
 
 Keep every heading. A section with nothing in it says "None." and why in a few words ("None: the reader found one passage, and cutting it won."), so the reader can tell an empty section from a skipped step.
 
-In the terminal: the first impression, the five scores on one line, the top three findings, how many rewrites changed the copy, how many owner questions there are, and the report's path.
+In the terminal: the first impression, the five scores on one line, up to three findings to fix first (or "nothing urgent"), how many rewrites changed the copy, how many owner questions there are, and the report's path.
 
 ## 7. Ask once: fix, file or leave
 

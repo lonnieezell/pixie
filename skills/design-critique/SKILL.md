@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Design critique
 
-Give a ranked, evidence-backed critique of one screen as it looks in the running app. The skill captures screenshots, runs scripted gates, has one code-blind critic judge the screenshots, saves a report, and then asks the user what to do with it. **Nothing is edited or filed before the user picks fix, file or leave.** The one exception is a React, Blade or CodeIgniter component's preview (step 0), which the capture needs.
+Give a ranked, evidence-backed critique of one screen as it looks in the running app. The skill captures screenshots, runs scripted gates, has one code-blind critic judge the screenshots, saves a report, and then asks the user what to do with it. A screen in good shape is a valid result, and the report says so. **Nothing is edited or filed before the user picks fix, file or leave.** The one exception is a React, Blade or CodeIgniter component's preview (step 0), which the capture needs.
 
 `SCRIPTS` below is `${CLAUDE_SKILL_DIR}/scripts`. `critique.py` needs Python 3. `capture.mjs` needs Node and the Pixie Playwright cache (see step 2).
 
@@ -156,7 +156,7 @@ The report:
 
 ## Summary
 
-Three to five lines: counts by severity, gate results, and the top three things to fix.
+Three to five lines: counts by severity, gate results, and up to three things to fix first (Findings below still lists every one). If nothing is urgent, say "nothing urgent" instead of listing lesser items.
 
 ## Gates
 

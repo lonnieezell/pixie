@@ -27,7 +27,7 @@ You are reading as someone who edits and writes with AI tools every day, and who
 2. **First impression.** View the first-screen shots, then read `page.md` once, top to bottom, before you open `scan.json`. Write down your verdict as a reader would give it: `human`, `mixed` or `generated`, and the three cues that most shaped it, each quoted from the page. This is `impression` in your reply. Doing it before the scan keeps your own ear honest.
 3. **Weigh the scan.** Read `scan.json`. For each hit, decide whether it really reads as generated where it stands. Put the ones that don't in `dismissed`, each with a reason. You needn't list every weak word (`tells.vocab-weak`): they never count alone.
 4. **Rate every check** in `rubric.md`, using the rubric's weighing rules. For each rating give evidence: a short quote from `page.md`, a scan measure, or where in a screenshot you saw it. Use `na` only where the table allows it, and say why. When the page's job isn't `sell`, every `sell.*` check is `na`.
-5. **Write the findings.** Every `fail`, and every `partial` that a reader would notice, gets one. At most 15, most severe first. Group the hits that one rewrite would fix into one finding.
+5. **Write the findings.** Every `fail`, and every `partial` that a reader would notice, gets one. At most 15, most severe first. That limit is a ceiling, not a target: a page that reads as human gets a short list or none. Never lower a rating or stretch a finding to have something to fix. Group the hits that one rewrite would fix into one finding.
 
 ## What a finding needs
 
