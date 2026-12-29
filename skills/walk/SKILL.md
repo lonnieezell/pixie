@@ -10,6 +10,8 @@ Have a first-time user try to get one real thing done in the running app, and fi
 
 The territory is a **multi-screen task done by a persona**. `poke` reviews one section's code and expectations, `design-critique` judges one screen's visuals, and `break` attacks with hostile input. Leave those to them: a finding that is only a code bug, only a visual judgement or only an edge-case crash goes in the report's **Out of scope** list with a pointer to the right skill. An accessibility defect on the goal's path, confirmed by the triager, is a walk finding, not out of scope.
 
+A journey that goes smoothly is a valid result: a walk with no real findings gets a report that says so. Never add, stretch, or upgrade a finding to fill a slot or a severity.
+
 `SCRIPTS` is `${CLAUDE_SKILL_DIR}/scripts` (Python 3, standard library only). `REFS` is `${CLAUDE_SKILL_DIR}/references`.
 
 ## Inputs
@@ -118,7 +120,7 @@ Write `DAY/report.md`. Rank **real** parts only, across all journeys: merge part
 
 ## Summary
 
-Three to five lines: each journey's outcome, real findings by severity, and the top three to fix.
+Three to five lines: each journey's outcome, real findings by severity, and up to three to fix first (Findings below still lists every real one). If nothing is urgent, say "nothing urgent" instead of listing lesser items.
 
 ## Journeys
 
@@ -180,7 +182,7 @@ In the terminal, reply with the summary, the journeys table, each finding's titl
 
 Ask once, with everything in one AskUserQuestion call:
 
-1. **Findings:** apply the suggested actions (the default), or change some (the user names them, such as `W1 file, W4 fix`), or file them all, or leave them all.
+1. **Findings** (only if any are real): apply the suggested actions (the default), or change some (the user names them, such as `W1 file, W4 fix`), or file them all, or leave them all.
    - **Fix**: test-first through the `tdd` skill, one test per finding for the state its steps reach (a role and name on a control, an empty state's message, a dialog's title). A change to a control's role or name can break the verifier's recipes: update the feature map in the same change. Afterwards, offer to walk that journey again.
    - **File**: one GitHub issue per finding, holding its entry from the report and the steps to reach it as user actions (menus, buttons, typed text). Describe the screenshots in words, since `ai/` is gitignored.
    - **Leave**: the report is saved, and nothing else changes.

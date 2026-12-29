@@ -67,7 +67,7 @@ A step that undoes an earlier one (Cancel, Back, closing what you opened) is a *
 
 ## Findings
 
-At the end, write `RUN/findings.json`, an array of:
+At the end, write `RUN/findings.json`. If the walk went smoothly, an empty array `[]` is the right answer: don't make up or stretch a finding to have something to report. Otherwise, an array of:
 
 ```json
 {
@@ -103,4 +103,4 @@ Then write `RUN/metrics.json`:
 
 ## Answer
 
-Once you're done or out of actions, reply with the outcome, the metrics, and your top three findings, one line each. Nothing else.
+Once you're done or out of actions, reply with the outcome, the metrics, and up to three findings, one line each, or "no findings". Nothing else.

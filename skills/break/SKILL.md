@@ -8,6 +8,8 @@ disable-model-invocation: true
 
 Act as a very thorough beta tester. Drive the running app the way a user does and try to make it fail: odd inputs, interrupted flows, actions in the wrong order, two things at once. Every bug you report comes with steps someone else can replay.
 
+An app that holds up is a valid result, and the report says so. Never add, stretch, or upgrade a bug to fill a slot or a severity. The **Held up** list is what makes a clean run mean something.
+
 This is **black-box** testing. Don't read the app's source to hunt for bugs. A beta tester can't, and a bug found from the outside is one a user will hit. Reading code steers you toward what the author thought about, and the interesting bugs live in what they didn't. You may read what a user or tester would have: the verification skill and its feature map, the README and user docs, and the app itself. If you need to know why something broke, that's a job for `diagnose`, not this skill.
 
 `poke` is the sibling skill: it reviews one section from the code and the UI together. `break` stays outside the app and goes wide.
@@ -73,7 +75,7 @@ Work feature by feature. For each attack:
 
 ### Parallel runs (optional)
 
-If the verification skill says two instances can run side by side (separate ports and data directories), and the scope has several features, you may hand features to background `general-purpose` subagents, one feature each, each with its own instance. Give each one the verifier's path, its feature's charter, the attack catalogue, the black-box rule, and the finding format below. Have each return its findings and attack log rather than writing the report. If the verifier doesn't promise isolation, drive one instance yourself; two testers in one instance corrupt each other's results.
+If the verification skill says two instances can run side by side (separate ports and data directories), and the scope has several features, you may hand features to background `general-purpose` subagents, one feature each, each with its own instance. Give each one the verifier's path, its feature's charter, the attack catalogue, the black-box rule, and the finding format below. Tell each to report only bugs it reproduced, and that a feature with no bugs is a fine answer. Have each return its findings and attack log rather than writing the report. If the verifier doesn't promise isolation, drive one instance yourself; two testers in one instance corrupt each other's results.
 
 ## Step 4: Rank
 
@@ -98,7 +100,7 @@ Stop every process this run started, using the verifier's Cleanup when there is 
 
 Write the report to `ai/break/<YYYY-MM-DD>-<scope-slug>.md` in the project root (`whole-app` when there was no scope). Save screenshots and other evidence in `ai/break/<YYYY-MM-DD>-<scope-slug>/` and link them by relative path. If `.gitignore` doesn't already ignore `ai/`, add an `ai/` line to it.
 
-Start with a summary of 3 to 5 lines: the scope, how the app was driven, how many attacks were tried, counts by severity, and the top three bugs.
+Start with a verdict: **held up**, **held up with small bugs**, or **broke**, and one sentence on why. Then a summary of 3 to 5 lines: the scope, how the app was driven, how many attacks were tried, counts by severity, and up to three bugs to fix first (the entries below still list every bug). If nothing is urgent, say "nothing urgent" instead of listing lesser bugs.
 
 Then one entry per finding, grouped by severity. Every finding gets the full entry, S4 included: whoever fixes it needs the steps, and a one-line note gets skipped or misread.
 
